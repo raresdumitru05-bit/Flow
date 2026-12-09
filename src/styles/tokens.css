@@ -1,0 +1,25 @@
+/* Toate valorile de aspect stau aici. Sursa: nibiru.net (fundal negru, roz #ffa0d1, albastru #bce7ff,
+   raze de 24px, butoane-pastilă, titluri bold cu majuscule). Fontul site-ului (Helvetica Now Display)
+   este licențiat, așa că folosim familia Helvetica a sistemului. */
+:root {
+  --bg: #000;
+  --surface: #111;
+  --surface-2: #1c1c1c;
+  --line: rgba(255, 255, 255, 0.14);
+  --text: #fff;
+  --muted: #b4b4b4; /* 9.1:1 pe #111 */
+
+  --pink: #ffa0d1; /* acțiunea principală, ca în NIBIRU */
+  --flow: #bce7ff; /* identitatea FLOW: traseul și marca */
+  --purple: #c1a5fc;
+
+  --liber: #74ca3b; /* 9.2:1 pe #111 */
+  --ok: #74ca3b; /* confirmări; rămâne verde și acolo unde „Liber” devine gri */
+  --aglomerat: #f5b83d; /* 10.6:1 */
+  --foarte: #ff6a6a; /* 6.8:1 pe #111, 6.1:1 pe #1c1c1c */
+
+  --radius: 24px;
+  --radius-sm: 14px;
+  --font: 'Helvetica Neue', Helvetica, Arial, system-ui, sans-serif;
+  --tap: 48px;
+}

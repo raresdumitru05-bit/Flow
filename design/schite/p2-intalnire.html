@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Schiță P2 · punct de întâlnire</title>
+<!-- stilurile aplicației, copiate din src/styles/tokens.css și app.css -->
+<style>
+/* Toate valorile de aspect stau aici. Sursa: nibiru.net (fundal negru, roz #ffa0d1, albastru #bce7ff,
+   raze de 24px, butoane-pastilă, titluri bold cu majuscule). Fontul site-ului (Helvetica Now Display)
+   este licențiat, așa că folosim familia Helvetica a sistemului. */
+:root {
+  --bg: #000;
+  --surface: #111;
+  --surface-2: #1c1c1c;
+  --line: rgba(255, 255, 255, 0.14);
+  --text: #fff;
+  --muted: #b4b4b4; /* 9.1:1 pe #111 */
+
+  --pink: #ffa0d1; /* acțiunea principală, ca în NIBIRU */
+  --flow: #bce7ff; /* identitatea FLOW: traseul și marca */
+  --purple: #c1a5fc;
+
+  --liber: #74ca3b; /* 9.2:1 pe #111 */
+  --ok: #74ca3b; /* confirmări; rămâne verde și acolo unde „Liber” devine gri */
+  --aglomerat: #f5b83d; /* 10.6:1 */
+  --foarte: #ff6a6a; /* 6.8:1 pe #111, 6.1:1 pe #1c1c1c */
+
+  --radius: 24px;
+  --radius-sm: 14px;
+  --font: 'Helvetica Neue', Helvetica, Arial, system-ui, sans-serif;
+  --tap: 48px;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font); font-size: 17px; line-height: 1.4; }
+h1, h2, h3, p, ul, dl, dd { margin: 0; }
+ul { padding: 0; list-style: none; }
+h2 { font-size: 20px; line-height: 1.2; }
+h3 { font-size: 15px; margin-top: 16px; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--flow); outline-offset: 2px; }
+
+.muted { color: var(--muted); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.small { font-size: 14px; }
+.center { text-align: center; }
+.eyebrow { display: block; font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+.wordmark { font-size: 22px; font-weight: 800; letter-spacing: 0.02em; text-transform: uppercase; color: var(--flow); }
+.wordmark-big { font-size: 44px; }
+
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; display: flex; flex-direction: column; gap: 10px; }
+.card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.tag { font-size: 13px; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--line); white-space: nowrap; }
+
+.btn { min-height: var(--tap); padding: 0 22px; border-radius: 999px; border: 1px solid transparent; font-weight: 700; font-size: 16px; display: inline-flex; align-items: center; justify-content: center; }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.btn-primary { background: var(--pink); color: #000; }
+.btn-secondary { background: transparent; border-color: var(--text); }
+.btn-ghost { background: var(--surface-2); border-color: var(--line); }
+a.btn { color: var(--text); text-decoration: none; } /* linkul „Demo live” din HUD: fără albastrul implicit de link, greu de citit pe negru */
+.btn-danger { background: var(--foarte); color: #000; }
+.btn-small { min-height: 44px; padding: 0 14px; font-size: 14px; }
+.actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.actions .btn { flex: 1 1 120px; padding: 0 12px; }
+
+.sim-badge { font-size: 12px; font-weight: 800; letter-spacing: 0.08em; padding: 4px 9px; border-radius: 6px; border: 1.5px dashed var(--text); color: var(--text); white-space: nowrap; }
+
+.chip { display: inline-flex; align-items: center; gap: 5px; font-size: 14px; font-weight: 700; white-space: nowrap; vertical-align: middle; }
+.chip-liber { color: var(--liber); }
+.chip-aglomerat { color: var(--aglomerat); }
+.chip-foarte { color: var(--foarte); }
+.shape-liber { fill: var(--liber); }
+.shape-aglomerat { fill: var(--aglomerat); }
+.shape-foarte { fill: var(--foarte); }
+.shape-mark { fill: #000; }
+
+.banner { border-radius: var(--radius-sm); padding: 12px 14px; font-size: 15px; border: 1px solid var(--line); background: var(--surface-2); }
+.banner-warn { border-color: var(--aglomerat); }
+.banner-ok { border-color: var(--ok); }
+.banner-emergency { border: 2px solid var(--foarte); background: #2a0e0e; }
+.banner-emergency h2 { font-size: 15px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--foarte); margin-bottom: 4px; }
+
+/* Harta: imaginea oficială în Leaflet, cu zone, trasee și puncte desenate deasupra. */
+.map-wrap { position: relative; border-radius: var(--radius-sm); overflow: hidden; border: 1px solid var(--line); }
+.map { width: 100%; aspect-ratio: 4 / 3; background: #0b0b0b; font-family: var(--font); }
+.map-dots { pointer-events: none; transition: opacity 0.15s; }
+.map-note { position: absolute; left: 8px; top: 8px; z-index: 900; letter-spacing: 0.08em; pointer-events: none; font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 6px; background: rgba(0, 0, 0, 0.82); border: 1px dashed var(--text); }
+.leaflet-container { background: #0b0b0b; }
+.leaflet-bar a { width: 44px !important; height: 44px !important; line-height: 44px !important; font-size: 22px !important; background: var(--surface); color: var(--text); border-color: var(--line) !important; }
+.leaflet-bar a:hover { background: var(--surface-2); color: var(--text); }
+.leaflet-bar a.leaflet-disabled { background: var(--surface); color: #777; }
+
+.leaflet-tooltip.zone-label { background: rgba(0, 0, 0, 0.86); border: 1px solid var(--line); border-radius: 8px; color: var(--text); padding: 2px 6px; font-size: 11px; line-height: 1.25; text-align: center; box-shadow: none; white-space: nowrap; }
+.leaflet-tooltip.zone-label::before { display: none; }
+.zone-label b { display: flex; align-items: center; justify-content: center; gap: 4px; font-weight: 700; color: var(--text); }
+.zl-more { display: none; font-size: 11px; font-weight: 700; }
+.map.near .zl-more { display: block; }
+.map.near .leaflet-tooltip.zone-label { font-size: 13px; }
+.zl-liber { color: var(--liber); fill: var(--liber); }
+.zl-aglomerat { color: var(--aglomerat); fill: var(--aglomerat); }
+.zl-foarte { color: var(--foarte); fill: var(--foarte); }
+
+/* Semnătura FLOW: traseul curge în direcția de mers. */
+.route-base { fill: none; stroke: #000; stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; }
+.route-flow { fill: none; stroke: var(--flow); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 9 9; animation: flow 0.9s linear infinite; }
+.route-dest { fill: none; stroke: var(--flow); stroke-width: 3; }
+@keyframes flow { to { stroke-dashoffset: -18; } }
+.me-ring { fill: #000; stroke: var(--pink); stroke-width: 2.5; }
+.me-dot { fill: var(--pink); stroke: none; }
+.legend .me-ring { stroke-width: 0.9; }
+@media (prefers-reduced-motion: reduce) {
+  .route-flow { animation: none; }
+}
+
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 14px; color: var(--muted); }
+.legend li { display: inline-flex; align-items: center; gap: 6px; }
+
+.qr { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.qr-box { background: #fff; border-radius: var(--radius-sm); padding: 8px; line-height: 0; }
+.qr-caption { font-weight: 800; letter-spacing: 0.06em; word-break: break-all; text-align: center; }
+
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(84px, 1fr)); gap: 8px; }
+.stats > div { background: var(--surface-2); border-radius: var(--radius-sm); padding: 10px 12px; }
+.stats dt { font-size: 13px; color: var(--muted); }
+.stats dd { font-size: 22px; font-weight: 800; overflow-wrap: anywhere; }
+.stats > div { min-width: 0; }
+
+.bar-row { display: flex; flex-direction: column; gap: 4px; }
+.bar-label { display: flex; justify-content: space-between; gap: 10px; font-size: 15px; }
+.bar-track { position: relative; height: 14px; border-radius: 999px; background: var(--surface-2); }
+.bar-fill { height: 100%; border-radius: 999px; background: var(--aglomerat); }
+.bar-over { background: var(--foarte); }
+.bar-threshold { position: absolute; top: -4px; bottom: -4px; width: 2px; background: #fff; }
+
+/* Participant */
+.p-app { max-width: 480px; margin: 0 auto; min-height: 100dvh; display: flex; flex-direction: column; gap: 12px; padding: 14px 16px calc(84px + env(safe-area-inset-bottom)); }
+.p-center { justify-content: center; padding-bottom: 24px; gap: 18px; }
+.p-header { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.p-header-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+.p-body { display: flex; flex-direction: column; gap: 12px; }
+.p-here { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.lead { font-size: 24px; font-weight: 800; line-height: 1.15; text-transform: uppercase; }
+.vibe-grid { display: grid; gap: 10px; }
+.vibe { min-height: 72px; text-align: left; padding: 14px 18px; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--line); display: flex; flex-direction: column; gap: 2px; }
+.vibe strong { font-size: 19px; }
+.vibe span { color: var(--muted); font-size: 15px; }
+.vibe-current { border-color: var(--pink); }
+
+.org-message { background: var(--surface-2); border-radius: var(--radius-sm); padding: 10px 14px; font-size: 15px; }
+.rec { border-color: var(--flow); }
+.rec-main h2 { font-size: 23px; }
+.rec-meta { color: var(--muted); font-size: 15px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.rec-note { font-size: 15px; font-weight: 700; }
+.rec-why { font-size: 16px; }
+.rec-reason { background: var(--surface-2); border-radius: var(--radius-sm); padding: 8px 12px; font-size: 16px; font-weight: 700; }
+.rec-reason small { display: block; font-size: 13px; font-weight: 400; color: var(--muted); }
+.alert-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; padding: 8px 0; border-top: 1px solid var(--line); font-size: 16px; }
+.alert-row:first-of-type { border-top: 0; }
+.deal-title { font-size: 26px; font-weight: 800; color: var(--pink); line-height: 1.1; }
+
+/* Bara de taburi: pictogramă + etichetă, ca într-o aplicație de telefon. La /p stă lipită jos; în rama din HUD e în ecran. */
+.tabbar { display: flex; justify-content: space-around; padding: 6px 8px calc(8px + env(safe-area-inset-bottom)); background: rgba(12, 12, 12, 0.97); border-top: 1px solid var(--line); }
+.tabbar button { flex: 1; min-height: 52px; background: none; border: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 11px; font-weight: 700; color: var(--muted); position: relative; }
+.tabbar button.active { color: var(--pink); }
+.tabbar svg { width: 24px; height: 24px; fill: currentColor; }
+.tabbar .dot { position: absolute; top: 6px; left: calc(50% + 8px); width: 10px; height: 10px; border-radius: 50%; background: var(--pink); border: 2px solid #0c0c0c; }
+.p-app > .tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 1500; }
+
+/* Operator */
+body.ops { font-size: 16px; }
+/* Pe panoul operatorului, normalul e gri (6.7:1 pe #111): culoarea rămâne doar pe zonele care cer atenție. */
+.o-app { --liber: #9a9a9a; padding: 16px 20px 28px; display: flex; flex-direction: column; gap: 14px; max-width: 1560px; margin: 0 auto; }
+.o-header { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.o-controls { margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap; }
+.ai-badge { font-size: 13px; font-weight: 700; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line); }
+.ai-ai { border-color: var(--purple); color: var(--purple); }
+.ai-rules { border-style: dashed; border-color: var(--text); }
+.o-grid { display: grid; grid-template-columns: minmax(300px, 1fr) minmax(340px, 1.15fr) 396px; gap: 14px; align-items: start; }
+.o-col { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+@media (max-width: 1180px) { .o-grid { grid-template-columns: 1fr 1fr; } .o-side { grid-column: 1 / -1; flex-direction: row; flex-wrap: wrap; } }
+@media (max-width: 760px) { .o-grid { grid-template-columns: 1fr; } }
+.zones { width: 100%; border-collapse: collapse; font-size: 15px; }
+.zones th { text-align: left; font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); padding: 6px 8px 6px 0; }
+.zones td { padding: 8px 8px 8px 0; border-top: 1px solid var(--line); }
+.zones .num { text-align: right; font-variant-numeric: tabular-nums; }
+.num-over { color: var(--foarte); font-weight: 800; }
+.code { font-weight: 800; letter-spacing: 0.05em; }
+.alert-pending { border: 2px solid var(--aglomerat); }
+.alert-approved { border-color: var(--ok); }
+.alert-rejected { border-color: var(--foarte); }
+.alert-summary { font-size: 19px; font-weight: 700; line-height: 1.3; }
+.proposal { background: var(--surface-2); border-radius: var(--radius-sm); padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; }
+.recs { display: flex; flex-direction: column; gap: 4px; font-size: 15px; }
+.log { display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
+.phone-card { padding-bottom: 14px; }
+.phone { border: 3px solid #2e2e2e; border-radius: 34px; overflow: hidden; height: min(700px, calc(100vh - 170px)); background: #000; }
+.phone iframe { width: 100%; height: 100%; border: 0; display: block; }
+.o-gate { max-width: 420px; margin: 12vh auto; padding: 24px; display: flex; flex-direction: column; gap: 14px; }
+.o-gate form { display: flex; flex-direction: column; gap: 12px; }
+.o-gate label { display: flex; flex-direction: column; gap: 6px; font-size: 15px; }
+.o-gate input { min-height: var(--tap); border-radius: var(--radius-sm); border: 1px solid var(--line); background: var(--surface); padding: 0 14px; }
+
+/* HUD: bara de sus cu cele trei secțiuni */
+.hud { position: sticky; top: 0; z-index: 2000; display: flex; align-items: center; gap: 16px; flex-wrap: wrap; padding: 10px 20px; background: rgba(0, 0, 0, 0.94); border-bottom: 1px solid var(--line); }
+.hud-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-right: auto; }
+.hud-tabs button { min-height: var(--tap); padding: 4px 18px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); font-weight: 700; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.15; }
+.hud-tabs button small { font-size: 11px; font-weight: 400; color: var(--muted); }
+.hud-tabs button.active { background: var(--text); color: #000; }
+.hud-tabs button.active small { color: #333; }
+
+/* Simularea pe zile */
+.sim { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 14px; padding: 16px 20px 40px; max-width: 1560px; margin: 0 auto; align-items: start; }
+@media (max-width: 980px) { .sim { grid-template-columns: 1fr; } }
+.sim-side, .sim-main { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.sim-head { flex-direction: row; justify-content: space-between; align-items: flex-start; gap: 14px; }
+.sim-head h2 { font-size: 24px; text-transform: uppercase; }
+.days { display: flex; flex-direction: column; gap: 8px; padding: 0; }
+.day { width: 100%; text-align: left; padding: 10px 14px; border-radius: var(--radius-sm); border: 1px solid var(--line); background: var(--surface-2); display: flex; flex-direction: column; gap: 1px; min-height: var(--tap); }
+.day.active { border-color: var(--pink); background: #26141d; }
+.config { display: flex; flex-direction: column; gap: 12px; }
+.config label { display: flex; flex-direction: column; gap: 4px; font-size: 14px; }
+.config input[type='number'] { min-height: 44px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface-2); padding: 0 12px; }
+.config input[type='range'] { accent-color: var(--pink); min-height: 28px; }
+.config fieldset { border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; margin: 0; }
+.config legend { font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); padding: 0 6px; }
+.map.map-sim { aspect-ratio: 16 / 10; }
+.playback { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.playback-slider { flex: 1 1 260px; display: flex; flex-direction: column; gap: 2px; font-size: 15px; font-weight: 700; }
+.playback-slider input { accent-color: var(--flow); min-height: 28px; }
+.leaflet-tooltip.venue-tip { background: #000; border: 1px solid var(--line); color: var(--text); font-size: 13px; line-height: 1.35; border-radius: 8px; box-shadow: none; }
+.leaflet-tooltip.venue-tip::before { display: none; }
+.chain { display: flex; flex-wrap: wrap; gap: 4px 10px; background: var(--surface-2); border-radius: var(--radius-sm); padding: 10px 14px; font-size: 16px; }
+.plusminus { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; align-items: start; }
+.plusminus h3 { margin: 0 0 6px; }
+.cmp { display: flex; flex-direction: column; gap: 8px; }
+.cmp li { display: flex; flex-direction: column; background: var(--surface-2); border-radius: var(--radius-sm); padding: 8px 12px; font-size: 15px; }
+ol.recs { list-style: decimal; padding-left: 22px; }
+.assumptions summary { cursor: pointer; font-weight: 700; min-height: 28px; }
+.assumptions ul { list-style: disc; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; font-size: 15px; color: var(--muted); }
+
+/* Ceasul comun și modul secțiunilor Operator / Utilizator */
+.hud-clock { flex: 1 1 100%; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.hud-clock select, .pick-area select { min-height: 44px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface-2); color: var(--text); padding: 0 12px; font: inherit; font-size: 15px; max-width: 100%; }
+.hud-time { flex: 1 1 260px; display: flex; flex-direction: column; font-size: 14px; font-weight: 700; }
+.hud-time input { accent-color: var(--flow); min-height: 28px; }
+.o-grid.o-grid-day { grid-template-columns: minmax(320px, 1fr) minmax(340px, 1fr); }
+@media (max-width: 900px) { .o-grid.o-grid-day { grid-template-columns: 1fr; } }
+.user-day { display: grid; grid-template-columns: minmax(0, 1fr) 396px; gap: 20px; padding: 20px; max-width: 1180px; margin: 0 auto; align-items: start; }
+@media (max-width: 900px) { .user-day { grid-template-columns: 1fr; } }
+.pick { display: flex; flex-wrap: wrap; gap: 8px; }
+.pick button { min-height: 44px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface-2); font-weight: 700; font-size: 14px; }
+.pick button.active { background: var(--text); color: #000; }
+.pick-area { display: flex; flex-direction: column; gap: 4px; }
+.alt { display: flex; flex-direction: column; gap: 2px; padding: 8px 0; border-top: 1px solid var(--line); }
+.alt:first-of-type { border-top: 0; }
+
+/* Pe ecrane înguste bara de sus nu rămâne lipită, ca să nu acopere conținutul. */
+@media (max-width: 700px) { .hud { position: static; padding: 10px 12px; gap: 10px; } }
+.hud-clock > label:first-child { flex: 1 1 240px; min-width: 0; }
+.hud-clock select { width: 100%; }
+
+/* Un tabel mai lat decât ecranul se derulează în cardul lui, nu împinge toată pagina. */
+.card { min-width: 0; overflow-x: auto; }
+
+/* Rama de telefon din HUD și ecranul aplicației din ea */
+.device { position: relative; width: 100%; max-width: 392px; height: min(800px, calc(100vh - 150px)); min-height: 600px; margin: 0 auto; border: 10px solid #191919; border-radius: 52px; outline: 2px solid #333; background: #000; overflow: hidden; display: flex; flex-direction: column; }
+.device-island { position: absolute; top: 8px; left: 50%; transform: translateX(-50%); width: 92px; height: 24px; border-radius: 999px; background: #000; border: 1px solid #222; z-index: 5; }
+.device-status { display: flex; justify-content: space-between; align-items: center; padding: 11px 26px 6px; font-size: 14px; font-weight: 700; }
+.device-status svg { fill: currentColor; }
+.app { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.app-bar { display: flex; align-items: center; justify-content: space-between; padding: 4px 16px 6px; }
+.app-where { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; padding: 0 16px 8px; font-size: 15px; }
+.app-where svg { fill: var(--pink); flex: none; }
+.app-content { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: none; padding: 0 12px 12px; display: flex; flex-direction: column; gap: 10px; }
+.app-content .legend { padding: 8px 4px 0; font-size: 13px; }
+.app-content .map.map-sim { aspect-ratio: 3 / 2; }
+.app-card { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+.app-card h2 { font-size: 18px; }
+.rows { display: flex; flex-direction: column; }
+.row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px 10px; padding: 10px 0; border-top: 1px solid var(--line); }
+.row:first-child { border-top: 0; }
+.row.selected { background: var(--surface-2); border-radius: 14px; padding: 10px; border-top-color: transparent; }
+.row-main { min-height: var(--tap); display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 1px; text-align: left; background: none; border: 0; padding: 0; font-size: 15px; }
+.row-main strong { font-size: 16px; }
+.row-side { font-size: 14px; font-weight: 700; white-space: nowrap; color: var(--flow); }
+.row-actions { grid-column: 1 / -1; display: flex; align-items: center; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
+.row-actions.column { flex-direction: column; align-items: center; }
+.deal-row { grid-template-columns: auto minmax(0, 1fr); }
+.deal-pct { font-size: 22px; font-weight: 800; color: var(--pink); }
+.dest-dot { fill: var(--flow); stroke: #000; stroke-width: 1.5; }
+.user-controls { align-self: start; }
+@media (max-width: 900px) { .user-day .device { order: -1; } }
+/* cadrele cu aplicația reală (iframe) primesc aceeași ramă, fără bară de stare falsă */
+.phone { border: 10px solid #191919; outline: 2px solid #333; border-radius: 46px; }
+
+/* cererea de ajutor pe harta operatorului și punctele de ajutor */
+.sos-ring { fill: none; stroke: var(--foarte); stroke-width: 3; animation: sos 1.2s ease-out infinite; }
+.sos-dot { fill: var(--foarte); stroke: #000; stroke-width: 1.5; }
+@keyframes sos { from { stroke-opacity: 1; } to { stroke-opacity: 0.15; } }
+@media (prefers-reduced-motion: reduce) { .sos-ring { animation: none; } }
+.help-pin { background: #fff; color: #5b3e8a; border-radius: 50%; border: 1.5px solid #000; font-weight: 900; font-size: 14px; line-height: 13px; text-align: center; }
+.btn-sos { background: #2a0e0e; color: var(--foarte); border: 2px solid var(--foarte); min-height: 44px; padding: 0 14px; border-radius: 999px; font-weight: 800; font-size: 14px; display: inline-flex; align-items: center; gap: 6px; }
+.btn-sos svg { width: 16px; height: 16px; fill: currentColor; }
+.place h2 { font-size: 20px; }
+.menu { list-style: none; display: flex; flex-direction: column; }
+.menu li { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-top: 1px solid var(--line); font-size: 15px; }
+.menu li span:last-child { font-weight: 700; white-space: nowrap; }
+
+</style>
+<style>
+  .sketch { max-width: 1240px; margin: 0 auto; padding: 20px; display: flex; flex-direction: column; gap: 18px; }
+  .sketch-note { border: 1.5px dashed var(--flow); border-radius: var(--radius-sm); padding: 12px 14px; font-size: 15px; }
+  .sketch-note ul { list-style: disc; padding-left: 20px; display: flex; flex-direction: column; gap: 4px; margin-top: 6px; }
+  .sketch-h { font-size: 13px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--flow); margin-top: 8px; }
+  .new { outline: 2px dashed var(--pink); outline-offset: 4px; }
+  .new-tag { font-size: 11px; font-weight: 800; letter-spacing: 0.08em; color: var(--pink); text-transform: uppercase; }
+  .phones { display: flex; gap: 24px; flex-wrap: wrap; align-items: flex-start; }
+  .ph { width: 380px; border: 10px solid #191919; outline: 2px solid #333; border-radius: 46px; background: #000; padding: 14px 12px; display: flex; flex-direction: column; gap: 10px; }
+  .ph-cap { font-size: 13px; color: var(--muted); text-align: center; }
+  .row-side small { display: block; font-weight: 400; color: var(--muted); font-size: 12px; text-align: right; }
+  .wait-slow { color: var(--aglomerat); font-weight: 700; }
+  .waitline { display: flex; gap: 8px; align-items: baseline; font-size: 15px; }
+  .waitline strong { font-size: 20px; }
+</style>
+<style>
+  .meet-big { font-size: 22px; font-weight: 800; }
+  .times { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .times > div { background: var(--surface-2); border-radius: var(--radius-sm); padding: 8px 10px; }
+  .times dt { font-size: 12px; color: var(--muted); }
+  .times dd { font-size: 18px; font-weight: 800; margin: 0; }
+  .ph select { width: 100%; min-height: 44px; border-radius: 12px; background: var(--surface-2); color: var(--text); border: 1px solid var(--line); padding: 0 10px; font: inherit; }
+</style>
+</head>
+<body>
+<div class="sketch">
+  <header class="o-header">
+    <h1 class="wordmark">Schiță P2 · punct de întâlnire</h1>
+    <span class="sim-badge">SCHIȚĂ · DATE SIMULATE</span>
+  </header>
+
+  <div class="sketch-note">
+    <strong>Ce e real în schiță și ce nu.</strong>
+    <ul>
+      <li>Cifrele sunt din simulare: ziua 4 (15 iulie, cu FLOW), ora 21:30. Omul e la Central Stage, prietenul în NIBIRU Arena (81%, „Aglomerat”). Minutele sunt pe alei, ca la fișa standului.</li>
+      <li><strong>Propus</strong> (chenar roz): un card nou în tabul Hartă al telefonului din HUD, în zilele cu FLOW. Pe hartă se vede drumul până la locul propus, ca la un stand.</li>
+      <li>Regula: FLOW propune o zonă „Liber” (nu porțile) care, după prognoza „Următoarea oră”, nu se aglomerează cât e valabilă întâlnirea (30 de minute), cu drumul cel mai scurt pentru cel care are mai mult de mers.</li>
+    </ul>
+  </div>
+
+  <p class="sketch-h">Telefonul din HUD, tabul Hartă, ora 21:30</p>
+  <div class="phones">
+    <div>
+      <div class="ph">
+        <section class="app-card new">
+          <span class="new-tag">nou</span>
+          <h2>Ne întâlnim?</h2>
+          <p class="muted small">Alegi unde e prietenul tău; FLOW propune un loc liber între voi.</p>
+          <label class="small">Prietenul e în
+            <select><option>NIBIRU Arena · Aglomerat</option></select>
+          </label>
+          <div class="actions"><button class="btn btn-primary">Propune un loc</button></div>
+        </section>
+      </div>
+      <p class="ph-cap">1 · Cardul, sub hartă</p>
+    </div>
+
+    <div>
+      <div class="ph">
+        <section class="app-card new">
+          <span class="new-tag">nou</span>
+          <span class="eyebrow">Loc de întâlnire · până la 22:00</span>
+          <p class="meet-big">Hype Play</p>
+          <p class="rec-meta">Liber · 44% · rămâne liber, după prognoză</p>
+          <dl class="times">
+            <div><dt>Tu, de la Central Stage</dt><dd>4 min</dd></div>
+            <div><dt>Prietenul, din Arena</dt><dd>3 min</dd></div>
+          </dl>
+          <div class="actions">
+            <button class="btn btn-primary">Trimite invitația</button>
+            <button class="btn btn-secondary">Alt loc</button>
+          </div>
+          <p class="muted small">
+            Central Stage e mai aproape de tine (1 min), dar acolo începe Irina Rimes la 22:00 și se aglomerează.
+          </p>
+          <p class="muted small">
+            Prietenul vede doar locul și ora, după ce acceptă. Pozițiile voastre nu se trimit și nu se păstrează; invitația dispare
+            la 22:00. Demonstrativ: zona prietenului e aleasă de tine, nu vine de pe telefonul lui.
+          </p>
+        </section>
+      </div>
+      <p class="ph-cap">2 · După „Propune un loc”; harta arată drumul</p>
+    </div>
+  </div>
+
+  <div class="sketch-note">
+    <strong>Alte locuri</strong> („Alt loc”), în ordinea propunerii: Magazin Lidl (tu 1 min, prietenul 5 min; 32%), Muzeul Planetelor (6 / 3 min; 58%). Central Stage nu apare: e liber acum (0%), dar ajunge la 85% la 22:00.
+  </div>
+</div>
+</body>
+</html>

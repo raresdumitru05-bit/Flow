@@ -1,0 +1,136 @@
+// Rețeaua de alei pe care se poate merge: aleile reale ale incintei NIBIRU, din OpenStreetMap (shared/mapReal.ts).
+// Unități de hartă: 2000 × 1050, y în jos, ~0,503 m pe unitate. Nu este folosită de modelul pe zile (baza rămâne înghețată).
+import { FACILITIES, WALK } from './mapReal'
+
+export type Pt = [number, number]
+
+const dist = (a: Pt, b: Pt) => Math.hypot(a[0] - b[0], a[1] - b[1])
+
+// Doar bucata de rețea din incintă (cea mai mare); promenada de pe malul mării nu e legată de ea.
+const MAIN = (() => {
+  const adj: number[][] = WALK.nodes.map(() => [])
+  for (const [a, b] of WALK.edges) (adj[a].push(b), adj[b].push(a))
+  const seen = new Set<number>()
+  let best: number[] = []
+  WALK.nodes.forEach((_, s) => {
+    if (seen.has(s)) return
+    const part = [s]
+    seen.add(s)
+    for (let i = 0; i < part.length; i++) for (const v of adj[part[i]]) if (!seen.has(v)) (seen.add(v), part.push(v))
+    if (part.length > best.length) best = part
+  })
+  return best
+})()
+const P: Pt[] = MAIN.map((i) => WALK.nodes[i])
+const POS = new Map(MAIN.map((n, i) => [n, i]))
+const EDGES: [number, number][] = WALK.edges.filter(([a, b]) => POS.has(a) && POS.has(b)).map(([a, b]) => [POS.get(a)!, POS.get(b)!])
+
+const at = (name: string): Pt => FACILITIES.find((f) => f.name === name)!.at
+/** Câteva repere, pe rețea: cele două porți, scenele, Arena. */
+export const NODE: Record<string, Pt> = Object.fromEntries(
+  Object.entries({
+    gate_nv: at('Poarta Acces 1'),
+    gate_se: at('Poarta Acces 2'),
+    center: at('Center Stage'),
+    beer: at('Beer Garden'),
+    arena: at('Nibiru Arena'),
+    hype: at('Hype Play'),
+  }).map(([k, p]) => [k, snap(p).at]),
+)
+const ADJ: number[][] = P.map(() => [])
+for (const [a, b] of EDGES) (ADJ[a].push(b), ADJ[b].push(a))
+
+/** Fiecare alee ca segment, pentru desen. */
+export const SEGMENTS: [Pt, Pt][] = EDGES.map(([a, b]) => [P[a], P[b]])
+
+/** Cel mai apropiat punct de pe rețea. */
+export function snap(p: Pt): { at: Pt; edge: number; d: number } {
+  let best = { at: P[0], edge: 0, d: Infinity }
+  EDGES.forEach(([a, b], edge) => {
+    const [ax, ay] = P[a]
+    const [bx, by] = P[b]
+    const t = Math.max(0, Math.min(1, ((p[0] - ax) * (bx - ax) + (p[1] - ay) * (by - ay)) / ((bx - ax) ** 2 + (by - ay) ** 2)))
+    const at: Pt = [ax + (bx - ax) * t, ay + (by - ay) * t]
+    const d = dist(p, at)
+    if (d < best.d) best = { at, edge, d }
+  })
+  return best
+}
+
+/** Drumul pe alei dintre două puncte de pe hartă: de la aleea cea mai apropiată de plecare la cea mai apropiată de sosire.
+ *  `cost` poate scumpi anumite alei (de câte ori par mai lungi), ca drumul să le ocolească. */
+export function walk(from: Pt, to: Pt, cost?: (a: Pt, b: Pt) => number): { points: Pt[]; length: number } {
+  const [a, b] = [snap(from), snap(to)]
+  let mid: Pt[] = []
+  if (a.edge !== b.edge) {
+    // Dijkstra cu coadă de priorități pe ~470 de noduri (alei și puncte de mers pe pavaj), din cele două capete ale aleii de plecare.
+    // Punctele de pe hartă cer drumuri des, deci căutarea trebuie să fie ieftină.
+    const d = P.map(() => Infinity)
+    const prev = P.map(() => -1)
+    const heap: [number, number][] = []
+    const push = (item: [number, number]) => {
+      heap.push(item)
+      for (let i = heap.length - 1; i > 0; ) {
+        const p = (i - 1) >> 1
+        if (heap[p][0] <= heap[i][0]) break
+        ;[heap[p], heap[i]] = [heap[i], heap[p]]
+        i = p
+      }
+    }
+    const pop = () => {
+      const top = heap[0]
+      const last = heap.pop()!
+      if (heap.length) {
+        heap[0] = last
+        for (let i = 0; ; ) {
+          const [l, r] = [2 * i + 1, 2 * i + 2]
+          let m = i
+          if (l < heap.length && heap[l][0] < heap[m][0]) m = l
+          if (r < heap.length && heap[r][0] < heap[m][0]) m = r
+          if (m === i) break
+          ;[heap[m], heap[i]] = [heap[i], heap[m]]
+          i = m
+        }
+      }
+      return top
+    }
+    for (const n of EDGES[a.edge]) {
+      d[n] = dist(a.at, P[n])
+      push([d[n], n])
+    }
+    while (heap.length) {
+      const [du, u] = pop()
+      if (du > d[u]) continue // intrare veche
+      for (const v of ADJ[u]) {
+        const w = dist(P[u], P[v]) * (cost?.(P[u], P[v]) ?? 1)
+        if (du + w >= d[v]) continue
+        d[v] = du + w
+        prev[v] = u
+        push([d[v], v])
+      }
+    }
+    const [x, y] = EDGES[b.edge]
+    let end = d[x] + dist(P[x], b.at) <= d[y] + dist(P[y], b.at) ? x : y
+    for (; end >= 0; end = prev[end]) mid.unshift(P[end])
+  }
+  const points = [a.at, ...mid, b.at]
+  let length = 0
+  for (let i = 1; i < points.length; i++) length += dist(points[i - 1], points[i])
+  return { points, length }
+}
+
+/** Punctele de ajutor, la pozițiile măsurate pe harta oficială: cortul medical (nord-vest), punctul medical (sud-est), Help Desk. */
+export const HELP: { name: string; at: Pt }[] = [
+  { name: 'Cort medical', at: at('Cort Medical') },
+  { name: 'Punct medical', at: at('Medical') },
+  { name: 'Help Desk', at: at('Help Desk') },
+]
+
+/** Cel mai apropiat punct de ajutor, măsurat pe alei, și drumul până la el. */
+export function nearestHelp(from: Pt): { name: string; points: Pt[]; length: number } {
+  return HELP.map((h) => {
+    const r = walk(from, h.at)
+    const last = r.points[r.points.length - 1]
+    return { name: h.name, points: [...r.points, h.at], length: r.length + dist(last, h.at) }
+  }).sort((a, b) => a.length - b.length)[0]
+}
