@@ -81,14 +81,14 @@ Ordonate după cât aduc față de cât costă. „Mic” înseamnă ore, „mar
 | # | Ce | De ce | Efort |
 | --- | --- | --- | --- |
 | U1 | **Făcut pe 7.12.** **Motivul la vedere în cardul de recomandare:** „Central Stage 104% → Parc 43%, 3 min”, cu ora ultimei actualizări. | S1: informația de aglomerație este singurul element care a ajutat constant. Regula 5 a lui Maister. | mic |
-| U2 | **Timp estimat de așteptare la standuri** și „cel mai rapid loc pentru mâncare acum”. | Maister 3 și 4. | mediu |
+| U2 | **Făcut pe 8.12** (P1-2, doar afișare, în telefonul din HUD, zilele cu FLOW). **Timp estimat de așteptare la standuri** și „cel mai rapid loc pentru mâncare acum”. | Maister 3 și 4. | mediu |
 | U3 | **Coadă virtuală / comandă cu ridicare:** intri în rând din aplicație și vii când e gata. | Maister 1 și 2. Mută așteptarea în afara cozii fizice. | mare |
 | U4 | **Program personal cu „pleacă acum”:** îți marchezi artiștii, iar aplicația îți spune când să pornești, ținând cont de aglomerație. | Dă un motiv de a deschide aplicația înainte de problemă. | mediu |
-| U5 | **Oferte fără reducere:** produs bonus, prioritate la coadă, puncte. | În ziua de festival, ofertele au adus ~250.000 lei în vânzări, din care reducerile au consumat ~155.000 (circa 60%). | mic |
+| U5 | **Făcut pe 8.12** (P1-3, Jackpot: premiu de la sponsor la preț întreg; bate reducerile doar cu ~20.000 de premii pe zi și dacă atrage la fel ca o reducere). **Oferte fără reducere:** produs bonus, prioritate la coadă, puncte. | În ziua de festival, ofertele au adus ~250.000 lei în vânzări, din care reducerile au consumat ~155.000 (circa 60%). | mic |
 | U6 | **Notificări pe categorii:** siguranța pornită implicit, ofertele doar cu acord separat, niciodată marcate ca urgente. | S14 (ghidul de design). | mic |
 | U7 | **„Ce știm despre tine”:** un ecran scurt: doar zona, nimic păstrat pe persoană. | S11 și regula 9.5 din regulament. | mic |
 | U8 | **Funcționare fără semnal:** harta și programul rămân pe telefon. | Recomandare de furnizor (S4), fără măsurători: rețeaua mobilă e nesigură la evenimente mari. | mediu |
-| U9 | **Punct de întâlnire cu prietenii** într-o zonă liberă. | Maister 8; grupurile nu se despart. | mediu |
+| U9 | **Făcut pe 8.12** (P2, cardul „Ne întâlnim?” în telefonul din HUD și în `/p`; zona prietenului e aleasă de mână). **Punct de întâlnire cu prietenii** într-o zonă liberă. | Maister 8; grupurile nu se despart. | mediu |
 
 ### Panoul operatorului
 
@@ -98,7 +98,7 @@ Ordonate după cât aduc față de cât costă. „Mic” înseamnă ore, „mar
 | O2 | **Alerte cu prioritate, grupate pe zonă, și „alerte pe oră” în raport.** | S12. **Făcut pe 7.12.** Media e mică (1,3–3 pe oră), dar ora de vârf are 6, 11 și 7 alerte în zilele 4, 5 și 6. Ziua 5 ajunge aproape de maximul de 12. | mic |
 | O3 | **Trei răspunsuri pregătite la fiecare alertă:** trimite alternativa, marchează zona închisă temporar, cheamă echipa. | S4; ideea 2 din notițele voastre. | mediu |
 | O4 | **Făcut pe 8.12** (P0-2: ținta sub 85%, 25% presupuși să urmeze, plafon la cei cu aplicația din zonă; ținta e atinsă în 22–39% din alertele cu ceva de mutat, iar aglomerația scade mai puțin decât cu penalizarea pentru toți în scenariile 2 și 3). **Câți oameni anunțăm:** operatorul vede câți trebuie redirecționați (de exemplu „~1.200”), iar FLOW trimite sugestia doar atâtora. Starea zonelor rămâne vizibilă tuturor; se dozează doar sugestia. | S2 și S5: destui, nu toți. | mediu |
-| O5 | **Fazele serii:** intrare, circulație, ieșire, cu valul de după concert vizibil dinainte. | S9. | mare |
+| O5 | **Făcut pe 8.12** (P1-1, cardul „Ieșirea” la Operator; valul există doar în seara cu headliner, zilele 7–8). **Fazele serii:** intrare, circulație, ieșire, cu valul de după concert vizibil dinainte. | S9. | mare |
 | O6 | **Jurnal de incidente și redarea zilei** la debrief. | S4; redarea există deja în Simulare. | mic |
 | O7 | **Făcut pe 8.12** (P0-1: senzori simulați, estimare cu interval pe zonă, panoul „Surse de date”). **Sursa datelor la vedere:** ce vine din scanări, din case, din camere și cât de vechi este. | S10. Întrebarea juriului despre aplicabilitate. | mic |
 
@@ -108,12 +108,12 @@ Ordonate după cât aduc față de cât costă. „Mic” înseamnă ore, „mar
 | --- | --- | --- | --- |
 | M1 | **Făcut pe 7.12.** **Mai multe rulări cu semințe diferite**, cu medie și interval în raport. | Acum raportăm o singură rulare; nu știm cât din ±1% e hazard. | mic |
 | M2 | **Făcut pe 7.12 ca setare, oprită implicit.** Măsurat cu marja 10: schimbările de stare scad de la 57/106/59 la 41/54/45 pe zi, dar vânzările scad cu încă ~0,5 puncte și vânzările pierdute cresc. Alternativele erau deja diferite de la om la om în model. **Praguri cu histerezis** (devine „Aglomerat” la 60%, revine la „Liber” la 50%) și alternative diferite pentru oameni diferiți. | S5: evită oscilațiile. | mic |
-| M3 | **Densitate în persoane/m²** cu nivelurile lui Fruin, în loc de procent dintr-o capacitate aleasă de noi. | S8; ideea 1 din notițele voastre. Cere suprafața fiecărei zone. | mediu |
+| M3 | **Făcut pe 8.12 doar ca afișare** (P2: coloana „Oameni/m²” la Operator, pe suprafața reală din OpenStreetMap; deciziile rămân pe procente, deci baza nu s-a schimbat). **Densitate în persoane/m²** cu nivelurile lui Fruin, în loc de procent dintr-o capacitate aleasă de noi. | S8; ideea 1 din notițele voastre. Cere suprafața fiecărei zone. | mediu |
 | M4 | **Cozi reale la standuri:** lungime, timp de așteptare, renunțare după lungimea cozii. | Face măsurabil argumentul „cozi mai scurte → mai multe vânzări”. Schimbă și ziua de bază, deci cere recalibrare. | mare |
 | M5 | **Mers pe alei, cu viteză care scade cu densitatea** (Weidmann) și alei cu capacitate limitată. | S8. Blocajele reale apar pe alei, nu doar în zone. | mare |
 | M6 | **Conformare ca probabilitate pe mesaj**, mai mare când mesajul arată aglomerația, plus întârzierea informației. | S1, S2, S5. | mediu |
 | M7 | **Grupuri de 2–4 oameni** care nu se despart. | Limită numită în S1 și S2. | mediu |
-| M8 | **Intrarea și ieșirea:** cozi la porți și valul de plecare. | S9. | mare |
+| M8 | **Făcut pe 8.12 pentru ieșire** (P1-1: coada la cele două porți, măsurată în toate zilele, și valul de după headliner în zilele 7–8; intrarea nu e modelată). **Intrarea și ieșirea:** cozi la porți și valul de plecare. | S9. | mare |
 
 ### Aspect, interactivitate și corectitudine tehnică
 
@@ -136,7 +136,8 @@ Ordonate după cât aduc față de cât costă. „Mic” înseamnă ore, „mar
 1. ~~U1 + O1 + O2~~ — făcute pe 7.12. Cifra de reper pentru alerte (S12) nu apare în aplicație, pentru că sursa nu a fost confirmată cuvânt cu cuvânt.
 2. ~~M1 + M2~~ — făcute pe 7.12. Pe 5 rulări cu hazard diferit, vânzările ies −1,4%, −1,7% și −1,4% în cele trei scenarii, cu extreme la cel mult ±0,2 puncte de medie: scăderea nu e întâmplare. Intervalul măsoară doar hazardul; nu spune nimic despre cât de bune sunt ipotezele.
 3. ~~**O4**~~ — făcut pe 8.12 (P0-2). FLOW anunță doar câți oameni trebuie. S2 propune același principiu, deci are sprijin în literatură.
-4. **M4**, doar dacă vreți să susțineți că FLOW crește vânzările. Rezultatul se raportează cum iese.
+4. ~~U2, U5, U9, O5, M3 (afișare), M8 (ieșirea)~~ — făcute pe 8.12, prin `design/master-prompt-flow-v2.md` (P0-3, P1 și P2). Tot atunci: prognoza pe 15 minute și banda „Următoarea oră”. Rezultatele sunt în `design/rezultate-flow-v2.md`.
+5. **M4**, doar dacă vreți să susțineți că FLOW crește vânzările. Rezultatul se raportează cum iese.
 
 M3, M4 și M5 schimbă și ziua de bază (fără FLOW), deci după fiecare trebuie recalibrată și reînghețată.
 

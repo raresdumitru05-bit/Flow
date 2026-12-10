@@ -78,7 +78,7 @@ Fără `OPS_KEY` în `.env`, operatorul demo-ului live și pornirea unei simulă
 - Prezentarea conceptului, pe înțelesul tuturor (PDF, 15 pagini, 8.12): `design/prezentare/FLOW-concept.pdf`. Textul și designul sunt în `design/prezentare/build.py`, care scrie `FLOW-concept.html` (harta vine din `design/schite/harta-detaliata.html`). Refacere: `python design/prezentare/build.py`, apoi Chrome: `chrome --headless=new --no-pdf-header-footer --print-to-pdf=design/prezentare/FLOW-concept.pdf file:///…/design/prezentare/FLOW-concept.html`. Cifrele din PDF sunt cele din `design/rezultate-flow-v2.md`; dacă se schimbă modelul, se schimbă și acolo.
 - Design: skill-ul `apple-design`; pentru web se aplică doar fundamentele (accesibilitate, culoare, tipografie, layout, text).
 
-## Unde suntem (8 decembrie 2026)
+## Unde suntem (10 decembrie 2026; ultimele schimbări de cod sunt din 8.12 noaptea)
 
 Secțiunea aceasta este pentru o conversație nouă: ce merge, ce a rămas deschis și ce nu a fost verificat. Se rescrie când se schimbă starea.
 
@@ -115,7 +115,7 @@ Secțiunea aceasta este pentru o conversație nouă: ce merge, ce a rămas desch
 - `DayResult.waits`, doar în zilele cu FLOW: minutele de așteptare la cele 76 de standuri de mâncare și cafenele, la fiecare pas. Ipoteze în `WAIT` din `shared/world.ts`: ~2 minute de servire la un stand care nu e plin; în plus, surplusul pasului (cei care în model renunță la coadă) împărțit la ritmul de servire; plafon „peste 30 de minute”.
 - **Schimbat față de plan, după prima măsurare:** cu coada adunată de la un pas la altul ieșeau ore întregi (până la 627 de minute), pentru că cine renunță încearcă la alt stand și ar fi numărat de două ori. Acum surplusul nu se adună.
 - În zilele cu FLOW, cozile la mâncare sunt rare (cel mult un stand de mâncare peste 5 minute, la fiecare jumătate de oră); la baruri și cafenele sunt mai dese.
-- Telefonul din HUD, în zilele cu FLOW (`DayUser` din `src/sim/DayViews.tsx`): cardul „Cel mai rapid loc pentru mâncare acum” în tabul Hartă (3 standuri de mâncare din zone care nu sunt „Foarte aglomerat”, după mers plus coadă; dedesubt, standul cel mai apropiat, dacă pierzi cel puțin 3 minute la el) și „La coadă acum: ~X min” în fișa standurilor de mâncare și cafenele. `/p` nu le are (nu are standuri).
+- Telefonul din HUD, în zilele cu FLOW (`DayUser` din `src/sim/DayViews.tsx`): cardul „Cel mai rapid loc pentru mâncare acum” în tabul Hartă (3 standuri de mâncare din zone care nu sunt „Foarte aglomerat”, după mers plus coadă; dedesubt, standul cel mai apropiat, dacă pierzi cel puțin 3 minute la el) și „La coadă acum: ~X min” în fișa standurilor de mâncare și cafenele. `/p` are standuri și fișe din 8.12 noaptea, dar nu și minutele de coadă: demo-ul live nu le are.
 - Verificat în browser: ziua 4, 20:20, omul la Berărie (American Ice Cream, Famous Waffles, Eat Here Donuts ~4–5 min; „Pleșcavița, 1 min de mers, ~13 min la coadă”, ca în schiță), fișa American Ice Cream cu „~2 min”, ziua 1 fără card și fără minute.
 - În model e doar afișare: nicio cifră a simulării nu se schimbă. Câte minute ar câștiga oamenii folosind cardul nu e măsurat (ar cere ca oamenii din model să aleagă după el).
 - Test nou (43 trec); vânzările zilelor 1–8 neschimbate. Ordinea aprobată de echipă pe 8.12 seara: P0-3, P1-1, P1-2, P1-3, rezumatul final.
@@ -203,7 +203,7 @@ Secțiunea aceasta este pentru o conversație nouă: ce merge, ce a rămas desch
 - HUD-ul cu Simulare, Operator și Utilizator, legate de aceeași zi și oră, pe adresa lui (3000).
 - Demo-ul live separat, pe adresa lui (4000), la cererea echipei din 8.12: fiecare adresă refuză datele celeilalte, iar demo-ul live răspunde în milisecunde și cât timp rulează simularea. HUD-ul nu mai are comutatorul „Ziua aleasă / Demo live”, doar un link „Demo live ↗”; telefonul de probă al demo-ului live este în pagina operatorului de pe 4000.
 - Linkul public (`npm run tunel`): deschide doar demo-ul live; `/api/sim` și pornirea unei simulări sunt refuzate prin el.
-- Simularea pe 6 zile, cu raport, comparație cu/fără FLOW și 5 rulări cu hazard diferit.
+- Simularea pe 8 zile (4 scenarii, fără și cu FLOW), cu raport, comparație cu/fără FLOW și 5 rulări cu hazard diferit.
 - Demo-ul live cap-coadă: pornire, alertă, aprobare, traseu, „Am ajuns”, ofertă, revendicare, cod QR, rezultate. Reverificat pe 8.12 seara, după toate schimbările zilei: pornire, alerta cu „Câți anunțăm”, aprobare, `/p` cu mesajul și alternativa, „Am ajuns”, „Pornește oferta”, revendicare (cod ZEST-…), fără erori în consolă; apoi Reset.
 - Harta pe date reale în toate hărțile (HUD, telefon, demo live), cu zoom, hexagoane, puncte și trasee pe aleile reale, numele facilităților de aproape și mențiunea OpenStreetMap.
   - Verificat pe 8.12: harta Operatorului și cea din Simulare; fișa unui stand din telefonul HUD, cu drumul pe alei; butonul „Urgență” (de la Central Stage duce la Help Desk, 2 min); `/p` la mărimea unui telefon, cu traseul aprobat de la Center Stage la Berărie pe aleea de nord (nu prin Arena) și zoom; compoziția „Aliniere”.
@@ -248,20 +248,22 @@ Secțiunea aceasta este pentru o conversație nouă: ce merge, ce a rămas desch
 
 - La zoomul de pornire standurile sunt la ~3 px unul de altul, deci o atingere poate nimeri vecinul; după 2–3 măriri alege exact.
 - Harta nu se mută singură ca să încadreze traseul ales.
-- Fișele de stand și meniurile există doar în telefonul din HUD; `/p` nu are standuri.
-- `/p` are ecranele vechi (card de recomandare, tab de oferte), doar cu bara de taburi, harta și butonul de urgență noi.
+- `/p` are, din 8.12 noaptea, standuri pe hartă, fișe cu meniu și „Ne întâlnim?”, dar nu are timpii de coadă, „Cel mai rapid loc pentru mâncare”, Jackpot și tabul Program: acestea sunt doar în telefonul din HUD (vin din simularea pe zile).
+- Cardul de recomandare și tabul de oferte din `/p` sunt cele vechi.
 - Telefonul din HUD arată „Mesaj de la organizator” oricui e într-o zonă aglomerată. După P0-2, sugestia de a pleca ajunge doar la cei anunțați, deci textul poate părea o notificare trimisă tuturor. Nu e schimbat.
 
 **Întrebări rămase la echipă:**
 
 - Help Desk rămâne punct de ajutor la urgențe, alături de cortul medical și de punctul medical? (De la Central Stage, urgența duce la Help Desk.)
-- Se reface `/p` la fel de amănunțit ca telefonul din HUD?
+- `/p` a primit pe 8.12 noaptea standurile, fișele și „Ne întâlnim?”. Restul (timpi de coadă, Jackpot) ar cere ca demo-ul live să primească datele simulării, adică schimbarea deciziei de separare din 8.12. Vreți asta?
 - Art. 9.1: decizia „nume reale peste tot” trebuie reconfirmată înainte de 12 decembrie. Harta redesenată păstrează numele și așezarea NIBIRU.
 - Cheia de operator: echipa a ales de două ori (7.12 și 8.12) să rămână fără `OPS_KEY`. Rădăcina linkului public este pagina operatorului, deci cine șterge `/p` din adresă ajunge la butoanele lui. De reconfirmat înainte de prezentare.
 - Un singur mod în loc de două (HUD-ul să primească aprobarea manuală, QR-ul și AI-ul, iar demo-ul live să dispară) a fost discutat pe 8.12 și nu a fost ales: demo-ul live rămâne, pentru AI, pentru QR-ul juriului și pentru aprobarea făcută de om.
 
-**Propuse și neîncepute** (detalii în `design/cercetare-si-sugestii.md`): restul fazelor din `design/master-prompt-flow-v2.md` (rezumatul final; P2 dacă rămâne timp), M4 cozi reale la standuri (schimbă baza, cere recalibrare), clip de prezentare randat din Remotion.
+**Propuse și neîncepute** (detalii în `design/cercetare-si-sugestii.md`): restul P2 din `design/master-prompt-flow-v2.md` (ecranul „Ce știm despre tine”, seara Beach, Please! cu ~150.000 de oameni), datele realiste și capacitățile din suprafața reală (`design/propunere-date-realiste.md`, lăsate pentru după concurs), M4 cozi reale la standuri (schimbă baza, cere recalibrare), clip de prezentare randat din Remotion.
 
 **Cum lucrează echipa:** schimbările vizuale mari se arată întâi ca schiță separată și se leagă în aplicație abia după aprobare. Serverele de previzualizare sunt în `.claude/launch.json`: `flow` (3000 și 4000, varianta de lucru), `flow-public` (aceleași porturi, varianta de demo cu tunel; nu merge în același timp cu `flow`) și `remotion` (3001). Lansatorul pune `PORT` egal cu portul din configurație, deci `flow-public` trebuie să rămână pe 3000: cu 4000 s-ar ciocni cu `LIVE_PORT` (serverul se oprește acum cu un mesaj clar).
 
-**La sfârșitul conversației din 8.12, noaptea,** rulează `flow-public` (varianta de demo cu tunel, pe codul de azi), nu `flow`. Linkul public de atunci era `https://finder-chambers-tubes-advancement.trycloudflare.com/p` (se schimbă la fiecare pornire; prin el `/api/sim` e refuzat, verificat: 404). Pentru lucru la cod: oprește `flow-public` și pornește `flow`.
+**Starea serverelor.** Pe 10.12 nu rula niciun server de previzualizare. Pe 9.12, la cererea echipei, rulase `flow-public` (demo-ul live cu link public; aplicația îl oprește singură după un timp). Linkul public se schimbă la fiecare pornire, deci cel vechi nu mai e valabil; prin el `/api/sim` e refuzat (verificat: 404). Pentru demo: pornește `flow-public` și ia linkul din jurnalul lui sau din QR-ul paginii operatorului. Pentru lucru la cod: pornește `flow`.
+
+**Git.** Folderul e depozit git din 9.12 (un commit al echipei, „starea din 8 decembrie 2026”). Nu se face commit sau push fără ca echipa să ceară.
