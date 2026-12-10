@@ -166,6 +166,36 @@ function ConfigCard(props: { initial: SimConfig; busy: boolean; onRun: (c: SimCo
             ))}
           </div>
         </div>
+        <div className="pick-area">
+          <span>Sugestiile FLOW propun</span>
+          <div className="pick" role="group" aria-label="Ce propun sugestiile">
+            {(
+              [
+                [true, 'aceeași categorie, în zonă liberă'],
+                [false, 'orice loc din zonă liberă'],
+              ] as const
+            ).map(([v, label]) => (
+              <button key={String(v)} type="button" className={c.sameCategory === v ? 'active' : ''} aria-pressed={c.sameCategory === v} onClick={() => set({ sameCategory: v })}>
+                {label}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div className="pick-area">
+          <span>FLOW îi ține pe oameni departe de</span>
+          <div className="pick" role="group" aria-label="Ce zone evită FLOW">
+            {(
+              [
+                [false, 'zonele „Foarte aglomerat”'],
+                [true, 'și zonele „Aglomerat”'],
+              ] as const
+            ).map(([v, label]) => (
+              <button key={String(v)} type="button" className={c.penalizeBusy === v ? 'active' : ''} aria-pressed={c.penalizeBusy === v} onClick={() => set({ penalizeBusy: v })}>
+                {label}
+              </button>
+            ))}
+          </div>
+        </div>
         <label>
           Jackpot: {nf.format(c.prizesPerDay)} de premii pe zi, ~{c.prizeCost} lei premiul (ipoteză; plătit de sponsor)
           <input type="range" min={0} max={20000} step={1000} value={c.prizesPerDay} onChange={(e) => set({ prizesPerDay: Number(e.target.value) })} />
@@ -273,6 +303,8 @@ function Kpi({ label, value, hint }: { label: string; value: string; hint?: stri
   )
 }
 
+const pctOf = (a: number, b: number) => (a > 0 ? Math.round(((b - a) / a) * 1000) / 10 : 0)
+
 function CompareCard({ cmp, base, flow, spread, planned }: { cmp: Comparison; base: DayResult; flow: DayResult; spread: Spread; planned: number }) {
   const e = cmp.dealsEffect
   const up = cmp.salesDeltaPct > 0
@@ -291,7 +323,27 @@ function CompareCard({ cmp, base, flow, spread, planned }: { cmp: Comparison; ba
           hint={`${e.revenueDelta > 0 ? '+' : ''}${lei(e.revenueDelta)} față de FLOW fără oferte`}
         />
         <Kpi label="Oferte folosite" value={nf.format(e.redeemed)} hint={`reduceri acordate: ${lei(e.discountCost)}`} />
+        <Kpi
+          label="Vânzări fără reducere"
+          value={signedPct(pctOf(base.kpi.gross, flow.kpi.gross))}
+          hint={`${lei(base.kpi.gross)} → ${lei(flow.kpi.gross)}`}
+        />
+        <Kpi
+          label="Tranzacții"
+          value={signedPct(pctOf(base.kpi.transactions, flow.kpi.transactions))}
+          hint={`${nf.format(base.kpi.transactions)} → ${nf.format(flow.kpi.transactions)}`}
+        />
+        <Kpi
+          label="Timp în zone foarte aglomerate"
+          value={signedPct(pctOf(base.kpi.crowdedPersonMin, flow.kpi.crowdedPersonMin))}
+          hint="minute-persoană"
+        />
       </dl>
+      <p className="muted small">
+        {flow.kpi.revenue < base.kpi.revenue
+          ? `Costul siguranței: ${lei(base.kpi.revenue - flow.kpi.revenue)} pe seară (din care reduceri ${lei(flow.kpi.discountCost)}), pentru ${signedPct(pctOf(base.kpi.crowdedPersonMin, flow.kpi.crowdedPersonMin))} timp petrecut în zone foarte aglomerate.`
+          : `Vânzări ${lei(flow.kpi.revenue - base.kpi.revenue)} în plus pe seară, cu ${signedPct(pctOf(base.kpi.crowdedPersonMin, flow.kpi.crowdedPersonMin))} timp petrecut în zone foarte aglomerate.`}
+      </p>
       <p className="chain">
         <span>
           Fără FLOW <strong>{lei(cmp.chain.without)}</strong>

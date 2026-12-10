@@ -58,3 +58,19 @@
   - plățile cashless agregate pe stand;
   - cum pleacă oamenii spre parcări și autobuz;
   - permisiunea scrisă pentru nume și hartă (Art. 9.1), inclusiv pentru cele 41 de construcții luate de pe harta oficială.
+
+## Actualizare 9.12.2026: variantele A + B (implicite acum)
+
+Secțiunile 3 și 5 de mai sus sunt cu setările de pe 8.12. Cu A (fără penalizare la „Aglomerat”) și B (sugestii din aceeași categorie), media pe 5 rulări:
+
+| | S1 | S2 | S3 | S4, headliner |
+|---|---|---|---|---|
+| Vânzări încasate | +0,1% (−0,1 … +0,1) | +0,2% (+0,2 … +0,2) | −0,3% (−0,4 … −0,2) | 0,0% (−0,1 … +0,1) |
+| Vânzări fără reducere | +1,4% | +1,1% | +0,9% | +1,3% |
+| Tranzacții | +1,1% | +1,0% | +0,8% | +1,1% |
+| Timp în „Foarte aglomerat” (minute-persoană) | −44% | −24% | −31% | −44% |
+| Vânzări pierdute la coadă | +12% | +10% | +10% | +12% |
+| Drumuri făcute degeaba | −40% | −57% | −38% | −40% |
+
+- Compromisul: vânzările ajung la zero, iar FLOW reduce aglomerația ceva mai puțin (înainte −59 / −42 / −42 / −59%). Ambele variante se pot opri din Configurare.
+- Punctul slab: vânzările pierdute la coadă cresc, pentru că oamenii sunt trimiși la standuri de mâncare mai mici.

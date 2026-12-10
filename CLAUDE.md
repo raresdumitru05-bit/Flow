@@ -78,6 +78,14 @@ Fără `OPS_KEY` în `.env`, operatorul demo-ului live și pornirea unei simulă
 - Prezentarea conceptului, pe înțelesul tuturor (PDF, 15 pagini, 8.12): `design/prezentare/FLOW-concept.pdf`. Textul și designul sunt în `design/prezentare/build.py`, care scrie `FLOW-concept.html` (harta vine din `design/schite/harta-detaliata.html`). Refacere: `python design/prezentare/build.py`, apoi Chrome: `chrome --headless=new --no-pdf-header-footer --print-to-pdf=design/prezentare/FLOW-concept.pdf file:///…/design/prezentare/FLOW-concept.html`. Cifrele din PDF sunt cele din `design/rezultate-flow-v2.md`; dacă se schimbă modelul, se schimbă și acolo.
 - Design: skill-ul `apple-design`; pentru web se aplică doar fundamentele (accesibilitate, culoare, tipografie, layout, text).
 
+## Schimbat pe 9 decembrie 2026 (aprobat de echipă)
+
+- **A. Fără penalizare la „Aglomerat”:** cei cu FLOW evită doar zonele „Foarte aglomerat” (setarea `penalizeBusy`, implicit `false`; înainte zonele 60–85% primeau și ele penalizarea 0,5).
+- **B. Sugestii din aceeași categorie:** alternativele FLOW sunt din aceeași categorie cu prima alegere a omului (mâncare → mâncare), tot din zone libere; dacă nu există, nu se propune nimic (setarea `sameCategory`, implicit `true`; zarurile în intervalul `SAME_K`).
+- Amândouă se pot întoarce la comportamentul vechi din Configurare. Baza (zilele fără FLOW) nu se schimbă; testele trec (47).
+- **Afișare:** în „Față de aceeași zi fără FLOW” apar vânzările fără reducere, tranzacțiile, timpul în zone foarte aglomerate și „costul siguranței”; în tabelul de rulări, vânzările fără reducere și tranzacțiile.
+- Rezultat, media pe 5 rulări, S1 / S2 / S3 / headliner: vânzări **+0,1 / +0,2 / −0,3 / 0,0%** (înainte −1,1 / −1,8 / −1,2 / −1,2%); timp în „Foarte aglomerat” **−44 / −24 / −31 / −44%** (înainte −59 / −42 / −42 / −59%); vânzări pierdute la coadă +12 / +10 / +10 / +12%. Detalii la sfârșitul `design/rezultate-flow-v2.md`. Cifrele din PDF-ul de prezentare sunt încă cele vechi.
+
 ## Unde suntem (10 decembrie 2026; ultimele schimbări de cod sunt din 8.12 noaptea)
 
 Secțiunea aceasta este pentru o conversație nouă: ce merge, ce a rămas deschis și ce nu a fost verificat. Se rescrie când se schimbă starea.

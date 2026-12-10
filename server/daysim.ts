@@ -64,6 +64,12 @@ export interface SimConfig {
   jackpotUplift: number
   prizeCost: number
   prizesPerDay: number
+  /** 9.12: penalizează și zonele „Aglomerat” (60–85%) pentru cei cu FLOW. Implicit nu: o zonă sub 85% nu e periculoasă, iar
+   *  penalizarea ei muta oamenii de la mâncare (măsurat pe 9.12: vânzări −1,15 → −0,80% în S1, aglomerația −58 → −54%). */
+  penalizeBusy: boolean
+  /** 9.12: sugestiile FLOW propun un loc din aceeași categorie cu ce voia omul (mâncare → mâncare), dar într-o zonă liberă.
+   *  Implicit da. Cu `false`, sugestia poate fi orice loc dintr-o zonă liberă (comportamentul de până pe 9.12). */
+  sameCategory: boolean
 }
 
 export const DEFAULT_CONFIG: SimConfig = {
@@ -88,6 +94,8 @@ export const DEFAULT_CONFIG: SimConfig = {
   jackpotUplift: 1.15,
   prizeCost: 5,
   prizesPerDay: 20_000, // aleasă de echipă pe 8.12 după măsurare: cu 2.000, premiile se terminau până la 17:00
+  penalizeBusy: false, // aleasă de echipă pe 9.12 (variantele A + B)
+  sameCategory: true,
 }
 
 const clamp = (v: unknown, lo: number, hi: number, fallback: number) =>
@@ -118,6 +126,8 @@ export function clampConfig(raw: Partial<SimConfig> | undefined): SimConfig {
     jackpotUplift: clamp(raw?.jackpotUplift, 1, 2, d.jackpotUplift),
     prizeCost: clamp(raw?.prizeCost, 0, 50, d.prizeCost),
     prizesPerDay: Math.round(clamp(raw?.prizesPerDay, 0, 20_000, d.prizesPerDay)),
+    penalizeBusy: typeof raw?.penalizeBusy === 'boolean' ? raw.penalizeBusy : d.penalizeBusy,
+    sameCategory: typeof raw?.sameCategory === 'boolean' ? raw.sameCategory : d.sameCategory,
   }
 }
 
@@ -271,6 +281,9 @@ for (const st of ['liber', 'aglomerat', 'foarte'] as Status[]) {
   STAND_OK[st] = dealGate({ offer: 'active', standStatus: st, myZoneStatus: 'liber', emergency: false }).ok
 }
 const CROWD_PEN: Record<Status, number> = { liber: 0, aglomerat: 0.5, foarte: 3.5 }
+/** Zarurile sugestiilor din aceeași categorie (9.12) stau în intervalul lor, peste cele ale ieșirii. */
+const SAME_K = 4_000_000
+const SAME_TRIES = 12
 /** FLOW trimite oameni spre o zonă doar cât timp ea rămâne „Liber” (sub pragul de 60%). */
 const FREE_UP_TO = 0.6
 /** Zarurile notificărilor stau în intervalul lor, separat de deciziile oamenilor (k < 1.000.000) și de zarurile fixe. */
@@ -580,7 +593,7 @@ export function runDay(scenario: Scenario, mode: { flow: boolean; deals: boolean
         prevTruth[a] = truth
       }
       // starea e vizibilă tuturor celor cu FLOW; sugestia de a pleca o primesc doar cei anunțați de o alertă (mai jos)
-      penalty[a] = CROWD_PEN[areaStatus[a]]
+      penalty[a] = areaStatus[a] === 'aglomerat' && !cfg.penalizeBusy ? 0 : CROWD_PEN[areaStatus[a]]
       areaSlots[a] = Math.max(0, Math.floor(AREAS[a].cap * FREE_UP_TO) - known)
       prev2Density[a] = prevDensity[a]
       prevDensity[a] = density
@@ -693,8 +706,21 @@ export function runDay(scenario: Scenario, mode: { flow: boolean; deals: boolean
         for (let k = 0; k < 4; k++) candidates[n++] = pick(cdf[p], rnd(cfg.seed, i, base + k))
         if (usesFlow) {
           // FLOW adaugă alternative din zone libere și, dacă există, oferte.
-          candidates[n++] = pick(cdfFree[p], rnd(cfg.seed, i, base + 4))
-          candidates[n++] = pick(cdfFree[p], rnd(cfg.seed, i, base + 5))
+          if (cfg.sameCategory && candidates[0] >= 0) {
+            // aceeași categorie cu prima alegere a omului (ce voia să facă), dintr-o zonă liberă; altfel nicio sugestie
+            const want = vCat[candidates[0]]
+            for (let q = 0; q < 2; q++) {
+              let got = -1
+              for (let t = 0; t < SAME_TRIES && got < 0; t++) {
+                const v = pick(cdfFree[p], rnd(cfg.seed, i, SAME_K + base * 2 * SAME_TRIES + q * SAME_TRIES + t))
+                if (v >= 0 && vCat[v] === want) got = v
+              }
+              candidates[n++] = got
+            }
+          } else {
+            candidates[n++] = pick(cdfFree[p], rnd(cfg.seed, i, base + 4))
+            candidates[n++] = pick(cdfFree[p], rnd(cfg.seed, i, base + 5))
+          }
           if (SEES_DEALS[areaStatus[curArea[i]]])
             candidates[n++] = pick(cdfDeal[p], rnd(cfg.seed, i, base + 6))
         }
@@ -1116,6 +1142,7 @@ export function compareDays(base: DayResult, flow: DayResult, flowNoDeals: DayRe
   if (base.exit.wave && flow.exit.wave)
     add(`Vânzări în ora de după headliner (de la ${base.exit.wave.at})`, base.exit.wave.salesAfter, flow.exit.wave.salesAfter, false, ' lei')
   add('Vânzări încasate', base.kpi.revenue, flow.kpi.revenue, false, ' lei')
+  add('Vânzări fără reducere (prețul întreg)', base.kpi.gross, flow.kpi.gross, false, ' lei')
   add('Tranzacții', base.kpi.transactions, flow.kpi.transactions, false)
   add('Vânzări pierdute la coadă', base.kpi.lostSales, flow.kpi.lostSales, true)
   add('Mers pe jos, medie pe persoană', base.kpi.avgWalkM, flow.kpi.avgWalkM, true, ' m')
@@ -1192,6 +1219,8 @@ const SPREAD_LABELS = [
   'Treceri peste 85%',
   'Minute-persoană la coadă la ieșire',
   'Vârful cozii la ieșire',
+  'Vânzări fără reducere (prețul întreg)',
+  'Tranzacții',
 ]
 const minutesFoarte = (d: DayResult) => d.areas.reduce((x, a) => x + a.minFoarte, 0)
 const effects = (base: DayResult, flow: DayResult, noDeals: DayResult) => [
@@ -1205,6 +1234,8 @@ const effects = (base: DayResult, flow: DayResult, noDeals: DayResult) => [
   pct(base.kpi.crossings, flow.kpi.crossings),
   pct(base.exit.queuePersonMin, flow.exit.queuePersonMin),
   pct(base.exit.peakQueue, flow.exit.peakQueue),
+  pct(base.kpi.gross, flow.kpi.gross),
+  pct(base.kpi.transactions, flow.kpi.transactions),
 ]
 const PRECISION_LABELS = [
   'Eroarea estimării (MAPE), %',
