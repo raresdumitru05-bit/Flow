@@ -191,43 +191,28 @@ export interface Area {
   name: string
   /** Numele scurt, pentru eticheta de pe harta mică a telefonului. */
   short: string
-  /** Capacitate de simulare (ipoteză), nu capacitate reală. */
+  /** Capacitate de simulare la „100%” (cu `REALISM`: din m² utili × densitatea tipului de zonă), nu capacitate NIBIRU. */
   cap: number
   x: number
   y: number
   w: number
   h: number
 }
-const area = (id: string, name: string, short: string, cap: number, px: number, py: number, pw: number, ph: number): Area => ({
-  id,
-  name,
-  short,
-  cap,
-  x: px / PX,
-  y: py / PX,
-  w: pw / PX,
-  h: ph / PX,
-})
+/** 10.12: realismul din planurile festivalurilor reale (design/realism-festivaluri.md). `false` = modelul de până pe 9.12, identic:
+ *  capacitățile alese de echipă, mers cu 75 m/min în linie dreaptă, fără coadă la intrare, fără coadă care rămâne la standuri,
+ *  fără toalete. Comutatorul e unul singur, ca baza veche să poată fi reprodusă oricând. */
+export const REALISM = true
 
-export const AREAS: Area[] = [
-  area('gate_nv', 'Acces rapid nord-vest', 'Acces NV', 2500, 1488, 360, 192, 156),
-  area('beraria', 'Berăria NIBIRU', 'Berăria', 3000, 1680, 672, 216, 132),
-  area('distractii', 'Parc de distracții', 'Parc', 4500, 1775, 434, 413, 221),
-  area('food_nord', 'Food Corner nord', 'Food nord', 8000, 2208, 557, 652, 91),
-  area('sport', 'Sport și parteneri', 'Sport', 9000, 1922, 714, 576, 214),
-  area('center', 'Central Stage', 'Central Stage', 10000, 3120, 528, 288, 240),
-  area('food_central', 'Food Corner și Fashion Street', 'Food & Fashion', 17000, 2520, 792, 504, 216),
-  area('lidl', 'Magazin Lidl', 'Lidl', 1500, 3312, 768, 180, 156),
-  area('parc', 'Muzeul Planetelor', 'Planete', 14000, 1560, 936, 792, 958),
-  area('piateta', 'Piațeta și Space Theatre', 'Piațeta', 8000, 2544, 1032, 456, 312),
-  area('prom_est', 'Promenada est', 'Promenada', 9500, 3004, 960, 296, 420),
-  area('arena', 'NIBIRU Arena', 'Arena', 26000, 2364, 1392, 360, 348),
-  area('hype', 'Hype Play', 'Hype Play', 4000, 2856, 1404, 336, 324),
-  area('gate_se', 'Acces rapid sud-est', 'Acces SE', 2500, 3312, 1716, 144, 156),
-]
+/** Tipul zonei decide densitatea la „100%” (oameni pe m² de suprafață utilă). Surse: planurile Longitude 2024 și Beyond the Pale
+ *  2023 calculează capacitatea zonelor de vizionare cu 0,5 m² de om (2 oameni/m²). Pentru zonele mixte (mâncare, promenadă,
+ *  atracții) și pentru parc, valorile sunt ipoteze ale noastre, mai mici, pentru că o parte din suprafață e circulație și mobilier. */
+export type AreaKind = 'scena' | 'mixt' | 'parc'
+export const DENSITY_AT_100: Record<AreaKind, number> = { scena: 2, mixt: 1, parc: 0.5 }
+/** Ce parte din suprafața zonei e utilă pentru oameni (fără clădiri, peluze închise, standuri). Ipoteză. */
+export const USABLE_SHARE = 0.7
 
 /** Suprafața reală dată fiecărei zone (m²): fiecare punct al incintei OpenStreetMap e dat zonei celei mai apropiate
- *  (design/harta-reala-nibiru.md, 3b). Doar pentru afișarea densității în oameni/m² (P2); capacitățile rămân cele de mai sus. */
+ *  (design/harta-reala-nibiru.md, 3b). Cu `REALISM`, capacitățile se calculează din ea; altfel e doar pentru afișarea densității. */
 export const AREA_M2: Record<string, number> = {
   gate_nv: 3636,
   beraria: 5994,
@@ -244,6 +229,39 @@ export const AREA_M2: Record<string, number> = {
   hype: 10260,
   gate_se: 5985,
 }
+/** Suprafața utilă (m²), pe care se calculează densitatea în oameni/m². */
+export const usableM2 = (id: string) => AREA_M2[id] * USABLE_SHARE
+/** Capacitatea la „100%” din suprafață: m² utili × densitatea tipului de zonă. */
+export const capFromM2 = (id: string, kind: AreaKind) => Math.round(usableM2(id) * DENSITY_AT_100[kind])
+
+const area = (id: string, name: string, short: string, legacyCap: number, kind: AreaKind, px: number, py: number, pw: number, ph: number): Area => ({
+  id,
+  name,
+  short,
+  cap: REALISM ? capFromM2(id, kind) : legacyCap,
+  x: px / PX,
+  y: py / PX,
+  w: pw / PX,
+  h: ph / PX,
+})
+
+export const AREAS: Area[] = [
+  area('gate_nv', 'Acces rapid nord-vest', 'Acces NV', 2500, 'mixt', 1488, 360, 192, 156),
+  area('beraria', 'Berăria NIBIRU', 'Berăria', 3000, 'mixt', 1680, 672, 216, 132),
+  area('distractii', 'Parc de distracții', 'Parc', 4500, 'mixt', 1775, 434, 413, 221),
+  area('food_nord', 'Food Corner nord', 'Food nord', 8000, 'mixt', 2208, 557, 652, 91),
+  area('sport', 'Sport și parteneri', 'Sport', 9000, 'mixt', 1922, 714, 576, 214),
+  area('center', 'Central Stage', 'Central Stage', 10000, 'scena', 3120, 528, 288, 240),
+  area('food_central', 'Food Corner și Fashion Street', 'Food & Fashion', 17000, 'mixt', 2520, 792, 504, 216),
+  area('lidl', 'Magazin Lidl', 'Lidl', 1500, 'mixt', 3312, 768, 180, 156),
+  area('parc', 'Muzeul Planetelor', 'Planete', 14000, 'parc', 1560, 936, 792, 958),
+  area('piateta', 'Piațeta și Space Theatre', 'Piațeta', 8000, 'mixt', 2544, 1032, 456, 312),
+  area('prom_est', 'Promenada est', 'Promenada', 9500, 'mixt', 3004, 960, 296, 420),
+  area('arena', 'NIBIRU Arena', 'Arena', 26000, 'scena', 2364, 1392, 360, 348),
+  area('hype', 'Hype Play', 'Hype Play', 4000, 'mixt', 2856, 1404, 336, 324),
+  area('gate_se', 'Acces rapid sud-est', 'Acces SE', 2500, 'mixt', 3312, 1716, 144, 156),
+]
+
 
 const distToArea = (a: Area, x: number, y: number) =>
   Math.hypot(Math.max(a.x - x, 0, x - (a.x + a.w)), Math.max(a.y - y, 0, y - (a.y + a.h)))
@@ -460,6 +478,81 @@ export const dayOf = (scenario: number, flow: boolean) => DAYS.findIndex((d) => 
  *  - FLOW propune „mai stai” când așteptarea la o poartă trece de 10 minute, pentru 20–30 de minute,
  *    dar nu în ultima jumătate de oră dinainte de închidere. */
 export const EXIT = { flowPerM: 82, walkMPerMin: 75, maxWaitMin: 10, stayMin: [20, 30] as [number, number], lastStayMin: 30 }
+
+/** 10.12: stilurile de decizie, luate din simularea colegului (campus-sim, cele 10 profiluri). Personalitățile de mai sus spun
+ *  CE îi place omului; stilul spune CUM alege: cât îl costă un drum, o zonă aglomerată, un preț mare, cât așteaptă la coadă,
+ *  cât de repede merge și cât de des alege la întâmplare. Fiecare om are o personalitate și un stil, independente (fanul
+ *  headlinerului apare de două ori mai des la „Fan de concerte”). Ponderile vin din campus-sim; fiecare om le are înmulțite cu
+ *  un factor între 0,6 și 1,5, ca acolo. `false` = toți aleg la fel, ca până acum. */
+export const STYLES = true
+
+export type StyleId = 'fan' | 'grabit' | 'econom' | 'apropiere' | 'aglomeratie' | 'grup' | 'obisnuit' | 'produs' | 'explorator' | 'spontan'
+export interface Style {
+  id: StyleId
+  name: string
+  about: string
+  /** Ponderi de cost, ca în campus-sim: timp, mers în plus, aglomerație, preț, noutate. */
+  w: { time: number; walk: number; crowd: number; price: number; novel: number }
+  /** Răbdarea la coadă (× toleranța categoriei), viteza de mers (×) și cât de des alege la întâmplare (× zgomotul alegerii). */
+  patience: number
+  speed: number
+  noise: number
+  /** Bugetul (×). */
+  budget: number
+}
+export const STYLE_LIST: Style[] = [
+  { id: 'fan', name: 'Fanul headlinerului', about: 'întârzierea la concert îl costă cel mai mult; renunță primul la cumpărături', w: { time: 1, walk: 0.1, crowd: 0.2, price: 0.2, novel: 0 }, patience: 0.8, speed: 1, noise: 1, budget: 1 },
+  { id: 'grabit', name: 'Grăbitul', about: 'minimizează timpul total, merge mai repede, are răbdare puțină', w: { time: 1.3, walk: 0, crowd: 0, price: 0.1, novel: 0 }, patience: 0.6, speed: 1.12, noise: 1, budget: 1 },
+  { id: 'econom', name: 'Economul', about: 'acceptă un ocol pentru un preț mai mic', w: { time: 0.7, walk: 0.1, crowd: 0, price: 2.5, novel: 0 }, patience: 1, speed: 1, noise: 1, budget: 0.6 },
+  { id: 'apropiere', name: 'Preferă apropierea', about: 'fiecare minut de mers îl costă mai mult decât unul de stat la coadă', w: { time: 1, walk: 1.6, crowd: 0, price: 0.3, novel: 0 }, patience: 1, speed: 1, noise: 1, budget: 1 },
+  { id: 'aglomeratie', name: 'Evită aglomerația', about: 'ocolește zonele pline și cozile lungi, chiar dacă se mișcă repede', w: { time: 1, walk: 0, crowd: 1.6, price: 0.3, novel: 0 }, patience: 1, speed: 1, noise: 1, budget: 1 },
+  { id: 'grup', name: 'Ține grupul împreună', about: 'mers mai încet și ocoluri scumpe, ca grupul să rămână laolaltă', w: { time: 1, walk: 0.4, crowd: 0.3, price: 0.4, novel: 0 }, patience: 1, speed: 0.92, noise: 1, budget: 1 },
+  { id: 'obisnuit', name: 'Obișnuitul locului', about: 'cunoaște locul, alege mai sigur', w: { time: 1, walk: 0, crowd: 0.2, price: 0.4, novel: 0 }, patience: 1, speed: 1, noise: 0.7, budget: 1 },
+  { id: 'produs', name: 'Vrea un produs precis', about: 'nu acceptă un înlocuitor și are mai multă răbdare', w: { time: 1, walk: 0.1, crowd: 0.1, price: 0.2, novel: 0 }, patience: 1.6, speed: 1, noise: 1, budget: 1 },
+  { id: 'explorator', name: 'Exploratorul', about: 'preferă locuri în care n-a fost, chiar mai îndepărtate', w: { time: 0.7, walk: 0, crowd: 0.2, price: 0.3, novel: 1.5 }, patience: 1, speed: 1, noise: 1, budget: 1 },
+  { id: 'spontan', name: 'Spontanul', about: 'între variante apropiate alege la întâmplare mai des', w: { time: 0.8, walk: 0.2, crowd: 0.2, price: 0.3, novel: 0.5 }, patience: 1, speed: 1, noise: 1.5, budget: 1 },
+]
+/** Media ponderilor de drum (timp + mers) și de preț pe toate stilurile: costul unui om mediu rămâne cel de până acum. */
+export const STYLE_MEAN = {
+  dist: STYLE_LIST.reduce((t, s) => t + s.w.time + s.w.walk, 0) / STYLE_LIST.length,
+  price: STYLE_LIST.reduce((t, s) => t + s.w.price, 0) / STYLE_LIST.length,
+}
+
+/** 10.12, cu `REALISM`: intrarea. Sursa: planul Beyond the Pale 2023 (600–800 de oameni pe oră pe bandă de bilete) și ghidul SGSA
+ *  (cel mult 660 pe oră pe punct de intrare); luăm capul de jos, 600. Câte benzi are fiecare poartă NIBIRU nu știm: ipoteză.
+ *  La 90% din capacitatea totală a stațiunii intră câte un om doar când iese altul (pragul din același plan). */
+export const ENTRY = { perLanePerHour: 600, lanesPerGate: 20, fullShare: 0.9 }
+
+/** 10.12, cu `REALISM`: viteza de mers scade cu densitatea zonei (diagrama Weidmann: γ = 1,913 m², densitate maximă 5,4 oameni/m²).
+ *  Viteza liberă rămâne cea de până acum, 75 m/min (1,25 m/s, mers de agrement). Sub 0,15 m/s nu coborâm, ca drumul să se termine. */
+export const WALKING = { freeMPerS: 1.25, gamma: 1.913, maxDensity: 5.4, minMPerS: 0.15 }
+/** Viteza de mers (m/min) la densitatea dată (oameni/m²). */
+export function walkSpeed(density: number): number {
+  const { freeMPerS, gamma, maxDensity, minMPerS } = WALKING
+  if (density <= 0) return freeMPerS * 60
+  const v = freeMPerS * (1 - Math.exp(-gamma * (1 / Math.min(density, maxDensity) - 1 / maxDensity)))
+  return Math.max(minMPerS, v) * 60
+}
+
+/** 10.12, cu `REALISM`: cozile de la standuri rămân de la un pas la altul. Omul se uită la coadă și renunță dacă așteptarea trece
+ *  de toleranța lui: toleranța categoriei × un factor între 0,5 și 1,5. Valorile sunt ipoteze (nu am găsit date publice); ordinea
+ *  urmează regula lui Maister: cu cât serviciul e mai valoros, cu atât omul așteaptă mai mult. */
+export const QUEUE_TOLERANCE_MIN: Record<Cat, number> = {
+  scena: 0,
+  partener: 0,
+  experienta: 25,
+  sport: 20,
+  food: 20,
+  music: 10,
+  cafe: 10,
+  fashion: 10,
+}
+
+/** 10.12, cu `REALISM`: toaletele. Câte cabine are NIBIRU și unde nu știm (harta oficială arată doar două clădiri WC, care singure ar
+ *  face cozi de peste o oră); presupunem normele Purple Guide pentru un eveniment: femei 1 la 100, bărbați 1 la 500 plus un pisoar
+ *  la 150, public 50/50, cabinele puse unde sunt oamenii (o singură coadă pe toată stațiunea). O folosire durează ~3 minute. Omul merge la toaletă după
+ *  2 băuturi (cafenea, bar, music spot) sau la 3 ore de la ultima vizită. */
+export const TOILETS = { womenPer: 100, menPer: 500, urinalPer: 150, useMin: 3, afterDrinks: 2, everyMin: 180, drinkCats: ['cafe', 'music'] as Cat[] }
 
 /** Timpul de așteptare la standuri (P1-2), doar afișare. Ipoteze: la un stand care nu e plin aștepți cât ești servit (~2 minute);
  *  cei care în model renunță la coadă în pasul ăsta ar fi stat la ea, deci minutele cresc cu surplusul pasului față de ritmul de

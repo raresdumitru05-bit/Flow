@@ -1,5 +1,5 @@
 // Rețeaua de alei pe care se poate merge: aleile reale ale incintei NIBIRU, din OpenStreetMap (shared/mapReal.ts).
-// Unități de hartă: 2000 × 1050, y în jos, ~0,503 m pe unitate. Nu este folosită de modelul pe zile (baza rămâne înghețată).
+// Unități de hartă: 2000 × 1050, y în jos, ~0,503 m pe unitate. Modelul pe zile o folosește doar cu `REALISM` (distanțele pe alei, 10.12).
 import { FACILITIES, WALK } from './mapReal'
 
 export type Pt = [number, number]
@@ -133,4 +133,42 @@ export function nearestHelp(from: Pt): { name: string; points: Pt[]; length: num
     const last = r.points[r.points.length - 1]
     return { name: h.name, points: [...r.points, h.at], length: r.length + dist(last, h.at) }
   }).sort((a, b) => a.length - b.length)[0]
+}
+
+/** 10.12: distanțele pe alei între toate perechile de puncte date (în unități de hartă), pentru modelul pe zile.
+ *  Fiecare punct intră pe rețea la aleea cea mai apropiată (distanța până la ea se adaugă), apoi merge pe alei.
+ *  Se calculează o singură dată: un Dijkstra din fiecare capăt de alee folosit, nu unul pe pereche. */
+export function networkDistances(points: Pt[]): Float64Array[] {
+  const snaps = points.map((p) => snap(p))
+  const ends = [...new Set(snaps.flatMap((s) => EDGES[s.edge]))]
+  const fromNode = new Map<number, Float64Array>()
+  for (const src of ends) {
+    const d = new Float64Array(P.length).fill(Infinity)
+    d[src] = 0
+    // rețeaua are ~470 de noduri: o căutare simplă, fără coadă de priorități, ajunge
+    const done = new Uint8Array(P.length)
+    for (;;) {
+      let u = -1
+      for (let k = 0; k < P.length; k++) if (!done[k] && d[k] < Infinity && (u < 0 || d[k] < d[u])) u = k
+      if (u < 0) break
+      done[u] = 1
+      for (const v of ADJ[u]) {
+        const w = d[u] + dist(P[u], P[v])
+        if (w < d[v]) d[v] = w
+      }
+    }
+    fromNode.set(src, d)
+  }
+  return points.map((p, i) =>
+    Float64Array.from(points, (q, j) => {
+      if (i === j) return 0
+      const a = snaps[i]
+      const b = snaps[j]
+      let best = a.edge === b.edge ? dist(a.at, b.at) : Infinity
+      for (const x of EDGES[a.edge])
+        for (const y of EDGES[b.edge]) best = Math.min(best, dist(a.at, P[x]) + fromNode.get(x)![y] + dist(P[y], b.at))
+      // drumul pe alei nu poate fi mai scurt decât linia dreaptă (aleile care se ating fără nod comun)
+      return Math.max(best + a.d + b.d, dist(p, q))
+    }),
+  )
 }

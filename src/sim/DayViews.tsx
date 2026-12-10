@@ -6,7 +6,7 @@ import { SENSORS, SOURCE_IDS, type SourceId } from '../../shared/sensors'
 import type { Status } from '../../shared/types'
 import { venueInfo } from '../../shared/venueInfo'
 import { ALERT_HORIZON, linear, nextHourBand } from '../../shared/forecast'
-import { ALL_SCENARIOS, AREAS, AREA_M2, CAT_LABEL, DAY, DAYS, METERS_PER_UNIT, PERSONAS, VENUES, WAIT, clockOf, dayOf, venueWeight, type Venue } from '../../shared/world'
+import { ALL_SCENARIOS, AREAS, AREA_M2, CAT_LABEL, DAY, DAYS, METERS_PER_UNIT, PERSONAS, REALISM, VENUES, WAIT, clockOf, dayOf, usableM2, venueWeight, type Venue } from '../../shared/world'
 import { QrCard } from '../components/Cards'
 import { PhoneFrame, TabBar } from '../components/Phone'
 import { SimBadge, StatusChip } from '../components/Status'
@@ -107,7 +107,7 @@ export function DayOps({
       range: est && `${approx(est[1])}–${approx(est[2])}`,
       sources: sources.length ? `${sources.map((id) => SENSORS[id].label).join(', ')} · acum ${ago(Math.max(...sources.map((id) => SENSORS[id].ageSec)))}` : null,
       density: Math.round(now),
-      perM2: seen[i] / AREA_M2[a.id],
+      perM2: seen[i] / (REALISM ? usableM2(a.id) : AREA_M2[a.id]), // cu REALISM, pe suprafața utilă, ca și capacitatea
       status: status[i],
       trend: slope > 1 ? ('up' as const) : slope < -1 ? ('down' as const) : ('flat' as const),
       forecast: Math.round(linear(now, densityAt(d, Math.max(0, step - 2), i), ALERT_HORIZON)), // aceeași prognoză la 15 minute ca alertele din model
