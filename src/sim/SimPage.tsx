@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { Comparison, DayResult, SimConfig, SimRun, Spread } from '../../server/daysim'
-import { ALL_SCENARIOS, COMMERCE, DAYS, PERSONAS, STEPS, VENUES, dayOf } from '../../shared/world'
+import { ALL_SCENARIOS, AREAS, COMMERCE, DAYS, PERSONAS, STEPS, VENUES, dayOf } from '../../shared/world'
 import type { SimStatus } from '../Hud'
 import { SimBadge } from '../components/Status'
 import { alertsInHour, statusesAt, truthAt } from './DayViews'
@@ -166,6 +166,36 @@ function ConfigCard(props: { initial: SimConfig; busy: boolean; onRun: (c: SimCo
             ))}
           </div>
         </div>
+        <div className="pick-area">
+          <span>Sugestiile FLOW propun</span>
+          <div className="pick" role="group" aria-label="Ce propun sugestiile">
+            {(
+              [
+                [true, 'aceeași categorie, în zonă liberă'],
+                [false, 'orice loc din zonă liberă'],
+              ] as const
+            ).map(([v, label]) => (
+              <button key={String(v)} type="button" className={c.sameCategory === v ? 'active' : ''} aria-pressed={c.sameCategory === v} onClick={() => set({ sameCategory: v })}>
+                {label}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div className="pick-area">
+          <span>FLOW îi ține pe oameni departe de</span>
+          <div className="pick" role="group" aria-label="Ce zone evită FLOW">
+            {(
+              [
+                [false, 'zonele „Foarte aglomerat”'],
+                [true, 'și zonele „Aglomerat”'],
+              ] as const
+            ).map(([v, label]) => (
+              <button key={String(v)} type="button" className={c.penalizeBusy === v ? 'active' : ''} aria-pressed={c.penalizeBusy === v} onClick={() => set({ penalizeBusy: v })}>
+                {label}
+              </button>
+            ))}
+          </div>
+        </div>
         <label>
           Jackpot: {nf.format(c.prizesPerDay)} de premii pe zi, ~{c.prizeCost} lei premiul (ipoteză; plătit de sponsor)
           <input type="range" min={0} max={20000} step={1000} value={c.prizesPerDay} onChange={(e) => set({ prizesPerDay: Number(e.target.value) })} />
@@ -258,8 +288,95 @@ function DayView({ index, run, step }: { index: number; run: SimRun; step: numbe
       {run.exit && <ExitReport p={run.exit[pair]} c={run.config} wave={!!d.exit.wave} />}
       {run.offers && <OffersCard p={run.offers[pair]} c={run.config} />}
       <Report d={d} />
+      {d.realism && <RealismCard d={d} />}
+      {d.byStyle && <StylesCard d={d} />}
       <Assumptions c={run.config} tookMs={run.tookMs} />
     </>
+  )
+}
+
+/** 10.12: ce a adus realismul din planurile festivalurilor reale (REALISM în shared/world.ts): intrarea, cozile, toaletele, densitatea. */
+function RealismCard({ d }: { d: DayResult }) {
+  const r = d.realism!
+  const one = (v: number) => nf.format(Math.round(v * 10) / 10)
+  const rows = r.density.map((x, i) => ({ ...x, name: AREAS[i].name, cap: AREAS[i].cap })).sort((a, b) => b.peakPerM2 - a.peakPerM2)
+  return (
+    <section className="card">
+      <h2>Intrare, cozi, toalete, densitate</h2>
+      <p className="muted">
+        Parametri din planurile festivalurilor reale (Longitude 2024, Beyond the Pale 2023, Purple Guide, Weidmann). Numărul de benzi și de
+        cabine NIBIRU nu îl știm: sunt ipoteze, în shared/world.ts.
+      </p>
+      <dl className="stats">
+        <Kpi
+          label="Așteptare la intrare"
+          value={`${one(r.entry.avgWaitMin)} min`}
+          hint={`medie · cel mult ${nf.format(r.entry.maxWaitMin)} min · ${r.entry.lanesPerGate} benzi pe poartă${r.entry.neverIn ? ` · ${nf.format(r.entry.neverIn)} n-au mai intrat` : ''}`}
+        />
+        <Kpi label="Coada maximă la intrare" value={nf.format(r.entry.peakQueue)} hint={r.entry.fullMin ? `${r.entry.fullMin} min cu stațiunea la 90%` : 'oameni, la ambele porți'} />
+        <Kpi label="Așteptare la standuri" value={`${one(r.venues.avgWaitMin)} min`} hint={`medie, la cei care au stat la coadă · ${nf.format(r.venues.balked)} au renunțat văzând coada`} />
+        <Kpi label="Toalete" value={`${one(r.toilets.avgWaitMin)} min`} hint={`așteptare medie · ${nf.format(r.toilets.trips)} vizite · ${nf.format(r.toilets.units)} cabine presupuse`} />
+      </dl>
+      <h3>Densitatea maximă pe zonă</h3>
+      <table className="zones">
+        <thead>
+          <tr>
+            <th>Zonă</th>
+            <th className="num">m² utili</th>
+            <th className="num">Capacitate</th>
+            <th className="num">Vârf (oameni/m²)</th>
+            <th className="num">Min. peste 4/m²</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((x) => (
+            <tr key={x.id}>
+              <td>{x.name}</td>
+              <td className="num">{nf.format(x.usableM2)}</td>
+              <td className="num">{nf.format(x.cap)}</td>
+              <td className="num">{one(x.peakPerM2)}</td>
+              <td className="num">{x.minCritic}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </section>
+  )
+}
+
+/** 10.12: stilurile de decizie luate din campus-sim (STYLES în shared/world.ts): cum aleg oamenii, peste ce le place. */
+function StylesCard({ d }: { d: DayResult }) {
+  const rows = [...d.byStyle!].sort((a, b) => b.people - a.people)
+  return (
+    <section className="card">
+      <h2>Stiluri de decizie</h2>
+      <p className="muted">
+        Cele 10 profiluri din simularea colegului (campus-sim), puse peste cele 6 personalități: personalitatea spune ce îi place omului,
+        stilul spune cum alege (drum, aglomerație, preț, răbdare la coadă, pas).
+      </p>
+      <table className="zones">
+        <thead>
+          <tr>
+            <th>Stil</th>
+            <th className="num">Oameni</th>
+            <th className="num">Lei de persoană</th>
+            <th className="num">Au renunțat la coadă</th>
+            <th className="num">Așteptare medie (min)</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((x) => (
+            <tr key={x.id}>
+              <td>{x.name}</td>
+              <td className="num">{nf.format(x.people)}</td>
+              <td className="num">{nf.format(x.avgSpend)}</td>
+              <td className="num">{nf.format(x.balked)}</td>
+              <td className="num">{nf.format(x.avgWaitMin)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </section>
   )
 }
 
@@ -272,6 +389,8 @@ function Kpi({ label, value, hint }: { label: string; value: string; hint?: stri
     </div>
   )
 }
+
+const pctOf = (a: number, b: number) => (a > 0 ? Math.round(((b - a) / a) * 1000) / 10 : 0)
 
 function CompareCard({ cmp, base, flow, spread, planned }: { cmp: Comparison; base: DayResult; flow: DayResult; spread: Spread; planned: number }) {
   const e = cmp.dealsEffect
@@ -291,7 +410,27 @@ function CompareCard({ cmp, base, flow, spread, planned }: { cmp: Comparison; ba
           hint={`${e.revenueDelta > 0 ? '+' : ''}${lei(e.revenueDelta)} față de FLOW fără oferte`}
         />
         <Kpi label="Oferte folosite" value={nf.format(e.redeemed)} hint={`reduceri acordate: ${lei(e.discountCost)}`} />
+        <Kpi
+          label="Vânzări fără reducere"
+          value={signedPct(pctOf(base.kpi.gross, flow.kpi.gross))}
+          hint={`${lei(base.kpi.gross)} → ${lei(flow.kpi.gross)}`}
+        />
+        <Kpi
+          label="Tranzacții"
+          value={signedPct(pctOf(base.kpi.transactions, flow.kpi.transactions))}
+          hint={`${nf.format(base.kpi.transactions)} → ${nf.format(flow.kpi.transactions)}`}
+        />
+        <Kpi
+          label="Timp în zone foarte aglomerate"
+          value={signedPct(pctOf(base.kpi.crowdedPersonMin, flow.kpi.crowdedPersonMin))}
+          hint="minute-persoană"
+        />
       </dl>
+      <p className="muted small">
+        {flow.kpi.revenue < base.kpi.revenue
+          ? `Costul siguranței: ${lei(base.kpi.revenue - flow.kpi.revenue)} pe seară (din care reduceri ${lei(flow.kpi.discountCost)}), pentru ${signedPct(pctOf(base.kpi.crowdedPersonMin, flow.kpi.crowdedPersonMin))} timp petrecut în zone foarte aglomerate.`
+          : `Vânzări ${lei(flow.kpi.revenue - base.kpi.revenue)} în plus pe seară, cu ${signedPct(pctOf(base.kpi.crowdedPersonMin, flow.kpi.crowdedPersonMin))} timp petrecut în zone foarte aglomerate.`}
+      </p>
       <p className="chain">
         <span>
           Fără FLOW <strong>{lei(cmp.chain.without)}</strong>

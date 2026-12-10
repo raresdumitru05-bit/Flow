@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { ALL_SCENARIOS, DAY, DAYS, HEADLINER, PERSONAS, SCENARIOS, VENUES, WAIT, eventPull } from '../shared/world'
+import { ALL_SCENARIOS, AREAS, DAY, DAYS, ENTRY, HEADLINER, PERSONAS, REALISM, SCENARIOS, STYLES, STYLE_LIST, VENUES, WAIT, capFromM2, eventPull, walkSpeed } from '../shared/world'
 import { nextStatus } from '../shared/rules'
 import { DEFAULT_CONFIG, FORECAST_RULES, clampConfig, compareDays, runAll, runDay } from './daysim'
 
@@ -96,9 +96,11 @@ test('alertele anunță cel mult câți cere planul, iar cei care urmează sunt 
 
 test('ziua de bază este înghețată: zilele 1–3 dau aceleași vânzări ca înainte', () => {
   const revenue = SCENARIOS.map((s) => runDay(s, { flow: false, deals: false }, DEFAULT_CONFIG).kpi.revenue)
-  expect(revenue).toEqual([11_289_233, 12_921_379, 11_656_639])
+  // 10.12: cu REALISM și STYLES (shared/world.ts) baza s-a schimbat și s-a re-înghețat; fără ele, rămâne exact cea de pe 8.12
+  const frozen = !REALISM ? [11_289_233, 12_921_379, 11_656_639] : STYLES ? [10_623_499, 12_018_002, 10_979_799] : [10_835_312, 12_141_731, 11_177_255]
+  expect(revenue).toEqual(frozen)
   // ziua 7 (seara cu headliner, P1-1) are baza ei, calibrată o dată pe 8.12 și înghețată
-  expect(runDay(HEADLINER, { flow: false, deals: false }, DEFAULT_CONFIG).kpi.revenue).toBe(11_174_820)
+  expect(runDay(HEADLINER, { flow: false, deals: false }, DEFAULT_CONFIG).kpi.revenue).toBe(!REALISM ? 11_174_820 : STYLES ? 10_506_432 : 10_716_615)
 }, 30_000)
 
 test('ieșirea (P1-1): valul doar în seara cu headliner, coada se golește, iar cu adopție 0 ziua 8 e identică cu ziua 7', () => {
@@ -201,4 +203,67 @@ test('mai multe rulări: media stă între minim și maxim, iar prima rulare apa
       expect(row.mean).toBeLessThanOrEqual(row.max)
     }
   }
+}, 30_000)
+
+// --- 10.12: realismul din planurile festivalurilor reale (REALISM) ---
+
+test('viteza de mers (Weidmann): liberă la densitate mică, scade cu densitatea, nu ajunge la zero', () => {
+  expect(walkSpeed(0)).toBe(75)
+  expect(walkSpeed(0.1)).toBeCloseTo(75, 0)
+  expect(walkSpeed(2)).toBeLessThan(walkSpeed(1))
+  expect(walkSpeed(2) / 60).toBeGreaterThan(0.5) // ~0,6 m/s la 2 oameni/m², ca în diagrama Weidmann
+  expect(walkSpeed(2) / 60).toBeLessThan(0.75)
+  expect(walkSpeed(10)).toBeGreaterThan(0)
+})
+
+test.runIf(REALISM)('capacitățile vin din suprafață: 2 oameni/m² utili la scene și Arena', () => {
+  const center = AREAS.find((a) => a.id === 'center')!
+  expect(center.cap).toBe(capFromM2('center', 'scena'))
+  expect(AREAS.every((a) => a.cap > 0)).toBe(true)
+})
+
+test.runIf(REALISM)('intrarea, cozile și toaletele: socoteli care se închid', () => {
+  const r = base.realism!
+  // fiecare poartă trece cel mult câți pot benzile ei într-un pas, iar cei intrați plus cei rămași afară sunt tot publicul
+  expect(r.entry.perStep).toBe(Math.round((ENTRY.lanesPerGate * ENTRY.perLanePerHour * DAY.stepMin) / 60))
+  expect(r.entry.entered + r.entry.neverIn).toBe(cfg.people)
+  r.entry.queue.forEach((row, t) => t > 0 && row.forEach((q, g) => expect(q).toBeGreaterThanOrEqual(r.entry.queue[t - 1][g] - r.entry.perStep)))
+  expect(r.venues.balked).toBe(base.kpi.lostSales)
+  expect(r.venues.joined).toBe(base.kpi.transactions)
+  expect(r.toilets.trips).toBeGreaterThan(0)
+  expect(r.toilets.avgWaitMin).toBeGreaterThanOrEqual(0)
+  expect(r.density).toHaveLength(AREAS.length)
+  r.density.forEach((d) => expect(d.peakPerM2).toBeGreaterThanOrEqual(0))
+})
+
+test.runIf(REALISM)('drumurile pe alei sunt mai lungi decât linia dreaptă, dar nu absurd (ocol median 1,1–1,6)', async () => {
+  const { networkDistances } = await import('../shared/paths')
+  const pts = VENUES.map((v): [number, number] => [v.x, v.y])
+  const M = networkDistances(pts)
+  const ratios: number[] = []
+  for (let i = 0; i < pts.length; i++)
+    for (let j = i + 1; j < pts.length; j++) {
+      const straight = Math.hypot(pts[i][0] - pts[j][0], pts[i][1] - pts[j][1])
+      expect(M[i][j]).toBeGreaterThanOrEqual(straight - 1e-6)
+      expect(M[i][j]).toBeCloseTo(M[j][i], 6)
+      if (straight > 50) ratios.push(M[i][j] / straight)
+    }
+  ratios.sort((a, b) => a - b)
+  const median = ratios[ratios.length >> 1]
+  expect(median).toBeGreaterThan(1.1)
+  expect(median).toBeLessThan(1.6)
+})
+
+test.runIf(STYLES)('stilurile de decizie (campus-sim): toate apar, economul cheltuie cel mai puțin, cine are răbdare renunță mai rar', () => {
+  const st = base.byStyle!
+  expect(st).toHaveLength(STYLE_LIST.length)
+  expect(st.reduce((t, x) => t + x.people, 0)).toBe(cfg.people)
+  st.forEach((x) => expect(x.people).toBeGreaterThan(0))
+  const by = Object.fromEntries(st.map((x) => [x.id, x]))
+  expect(Math.min(...st.map((x) => x.avgSpend))).toBe(by.econom.avgSpend)
+  // „Vrea un produs precis” (răbdare ×1,6) renunță mai rar decât „Grăbitul” (răbdare ×0,6), raportat la câți sunt; pe publicul
+  // întreg, în seara cu cele mai multe cozi
+  const full = Object.fromEntries(runDay(SCENARIOS[1], { flow: false, deals: false }, DEFAULT_CONFIG).byStyle!.map((x) => [x.id, x]))
+  expect(full.grabit.balked).toBeGreaterThan(0)
+  expect(full.produs.balked / full.produs.people).toBeLessThan(full.grabit.balked / full.grabit.people)
 }, 30_000)

@@ -2,6 +2,7 @@
 // alegeri. Totul aici este model: rezultatele descriu ipotezele din shared/world.ts, nu NIBIRU.
 import { createEstimator } from '../shared/estimator'
 import { ALERT_HORIZON, HORIZONS, linear, scheduleForecast } from '../shared/forecast'
+import { networkDistances, type Pt } from '../shared/paths'
 import { rnd } from '../shared/rnd'
 import { REDIRECT, THRESHOLDS, dealGate, nextStatus, planRedirect, statusOf } from '../shared/rules'
 import { SOURCE_IDS, observe } from '../shared/sensors'
@@ -13,7 +14,14 @@ import {
   COMMERCE,
   DAY,
   DAYS,
+  ENTRY,
   EXIT,
+  QUEUE_TOLERANCE_MIN,
+  REALISM,
+  STYLES,
+  STYLE_LIST,
+  STYLE_MEAN,
+  TOILETS,
   WAIT,
   METERS_PER_UNIT,
   PERSONAS,
@@ -21,7 +29,9 @@ import {
   STEPS,
   VENUES,
   clockOf,
+  usableM2,
   venueWeight,
+  walkSpeed,
   type Cat,
   type Scenario,
 } from '../shared/world'
@@ -64,6 +74,12 @@ export interface SimConfig {
   jackpotUplift: number
   prizeCost: number
   prizesPerDay: number
+  /** 9.12: penalizează și zonele „Aglomerat” (60–85%) pentru cei cu FLOW. Implicit nu: o zonă sub 85% nu e periculoasă, iar
+   *  penalizarea ei muta oamenii de la mâncare (măsurat pe 9.12: vânzări −1,15 → −0,80% în S1, aglomerația −58 → −54%). */
+  penalizeBusy: boolean
+  /** 9.12: sugestiile FLOW propun un loc din aceeași categorie cu ce voia omul (mâncare → mâncare), dar într-o zonă liberă.
+   *  Implicit da. Cu `false`, sugestia poate fi orice loc dintr-o zonă liberă (comportamentul de până pe 9.12). */
+  sameCategory: boolean
 }
 
 export const DEFAULT_CONFIG: SimConfig = {
@@ -88,6 +104,8 @@ export const DEFAULT_CONFIG: SimConfig = {
   jackpotUplift: 1.15,
   prizeCost: 5,
   prizesPerDay: 20_000, // aleasă de echipă pe 8.12 după măsurare: cu 2.000, premiile se terminau până la 17:00
+  penalizeBusy: false, // aleasă de echipă pe 9.12 (variantele A + B)
+  sameCategory: true,
 }
 
 const clamp = (v: unknown, lo: number, hi: number, fallback: number) =>
@@ -118,6 +136,8 @@ export function clampConfig(raw: Partial<SimConfig> | undefined): SimConfig {
     jackpotUplift: clamp(raw?.jackpotUplift, 1, 2, d.jackpotUplift),
     prizeCost: clamp(raw?.prizeCost, 0, 50, d.prizeCost),
     prizesPerDay: Math.round(clamp(raw?.prizesPerDay, 0, 20_000, d.prizesPerDay)),
+    penalizeBusy: typeof raw?.penalizeBusy === 'boolean' ? raw.penalizeBusy : d.penalizeBusy,
+    sameCategory: typeof raw?.sameCategory === 'boolean' ? raw.sameCategory : d.sameCategory,
   }
 }
 
@@ -193,6 +213,20 @@ export interface DayResult {
   /** Doar în zilele cu FLOW: minutele de așteptare estimate la standurile de mâncare și cafenele (P1-2), la sfârșitul fiecărui pas.
    *  `venues` = id-urile standurilor, `series` = [pas][stand], în aceeași ordine. Doar afișare: nimeni nu decide pe ele. */
   waits?: { venues: number[]; series: number[][] }
+  /** 10.12, doar cu `REALISM` (shared/world.ts): intrarea cu coadă, cozile de la standuri, toaletele și densitatea în oameni/m². */
+  realism?: RealismResult
+  /** 10.12, doar cu `STYLES`: pe stil de decizie (campus-sim), câți oameni, cât au cheltuit, câți au renunțat la coadă și cât au așteptat. */
+  byStyle?: { id: string; name: string; people: number; avgSpend: number; balked: number; avgWaitMin: number }[]
+}
+
+export interface RealismResult {
+  /** Coada la intrare: benzi pe poartă, câți trec pe pas, cât au așteptat, coada pe pași ([pas][poartă]), minutele cu stațiunea la 90%. */
+  entry: { lanesPerGate: number; perStep: number; entered: number; neverIn: number; avgWaitMin: number; maxWaitMin: number; peakQueue: number; queue: number[][]; fullMin: number }
+  /** Cozile de la standuri: câți au stat la coadă, câți au renunțat văzând-o, așteptarea medie și oameni × minute la coadă. */
+  venues: { joined: number; balked: number; avgWaitMin: number; queuePersonMin: number }
+  toilets: { units: number; trips: number; avgWaitMin: number; maxWaitMin: number; peakQueue: number }
+  /** Pe zonă: suprafața utilă, densitatea maximă (oameni/m²) și minutele peste 4 oameni/m². */
+  density: { id: string; usableM2: number; peakPerM2: number; minCritic: number }[]
 }
 
 export interface ExitResult {
@@ -263,6 +297,25 @@ const A = AREAS.length
 const P = PERSONAS.length
 const STATIC = 1_000_000 // zarurile fixe ale unui om (personalitate, sosire, buget) stau într-un interval separat
 const GATES = [AREAS.findIndex((a) => a.id === 'gate_nv'), AREAS.findIndex((a) => a.id === 'gate_se')]
+// 10.12 (REALISM): locurile între care se merge pe alei: standurile (0 … V−1), apoi cele două porți.
+const GATE_PLACE = VENUES.length
+const NET = REALISM
+  ? networkDistances([...VENUES.map((v): Pt => [v.x, v.y]), ...GATES.map((g): Pt => [AREAS[g].x + AREAS[g].w / 2, AREAS[g].y + AREAS[g].h / 2])])
+  : null
+const USABLE = AREAS.map((a) => usableM2(a.id))
+/** Peste 4 oameni/m² aglomerarea crește repede (Helbing și Mukerji, analiza Love Parade 2010): pragul „critic” din raport. */
+const CRITIC_PER_M2 = 4
+/** Zarurile toleranței la coadă și ale toaletelor (10.12) stau în intervalele lor. */
+const QUEUE_K = 5_000_000
+const S = STYLE_LIST.length
+const FAN = STYLE_LIST.findIndex((x) => x.id === 'fan')
+/** Fanul headlinerului apare de două ori mai des printre „Fan de concerte” (personalitatea `concert`). */
+const STYLE_CDF = PERSONAS.map((who) => {
+  const w = STYLE_LIST.map((_, k) => (k === FAN && who.id === 'concert' ? 2 : 1))
+  const total = w.reduce((a, b) => a + b, 0)
+  let acc = 0
+  return w.map((x) => (acc += x / total))
+})
 // Regula ofertelor (shared/rules.ts), evaluată o dată pe stare: cine vede oferte și unde pot exista.
 const SEES_DEALS = {} as Record<Status, boolean>
 const STAND_OK = {} as Record<Status, boolean>
@@ -271,6 +324,9 @@ for (const st of ['liber', 'aglomerat', 'foarte'] as Status[]) {
   STAND_OK[st] = dealGate({ offer: 'active', standStatus: st, myZoneStatus: 'liber', emergency: false }).ok
 }
 const CROWD_PEN: Record<Status, number> = { liber: 0, aglomerat: 0.5, foarte: 3.5 }
+/** Zarurile sugestiilor din aceeași categorie (9.12) stau în intervalul lor, peste cele ale ieșirii. */
+const SAME_K = 4_000_000
+const SAME_TRIES = 12
 /** FLOW trimite oameni spre o zonă doar cât timp ea rămâne „Liber” (sub pragul de 60%). */
 const FREE_UP_TO = 0.6
 /** Zarurile notificărilor stau în intervalul lor, separat de deciziile oamenilor (k < 1.000.000) și de zarurile fixe. */
@@ -335,6 +391,22 @@ export function runDay(scenario: Scenario, mode: { flow: boolean; deals: boolean
   const px = new Float32Array(N)
   const py = new Float32Array(N)
   let walkedM = 0
+  // 10.12 (REALISM): unde stă omul (indice în NET), poarta pe care intră, câte băuturi a luat de la ultima toaletă și când a fost.
+  const place = new Int16Array(N)
+  const entryGate = new Uint8Array(N)
+  const drinks = new Uint8Array(N)
+  const lastToilet = new Int16Array(N)
+  // 10.12 (STYLES): stilul de decizie al fiecărui om (campus-sim) și ponderile lui, cu factorul personal 0,6–1,5.
+  const style = new Uint8Array(N)
+  const wDist = new Float32Array(N).fill(1)
+  const wCrowd = new Float32Array(N)
+  const wPrice = new Float32Array(N)
+  const wNovel = new Float32Array(N)
+  const noise = new Float32Array(N).fill(1)
+  const patience = new Float32Array(N).fill(1)
+  const speedMul = new Float32Array(N).fill(1)
+  const seenBits = STYLES ? new Uint32Array(N * Math.ceil(V / 32)) : null // locurile în care a fost deja (pentru noutate)
+  const WORDS = Math.ceil(V / 32)
 
   const ticketed = [...new Set(scenario.events.filter((e) => e.ticketShare).map((e) => e.venue))]
   const mixTotal = cfg.mix.reduce((a, b) => a + b, 0)
@@ -349,12 +421,33 @@ export function runDay(scenario: Scenario, mode: { flow: boolean; deals: boolean
     arrive[i] = Math.floor(stepOf(at))
     leave[i] = Math.min(STEPS, Math.ceil(stepOf(at + who.stay * (0.6 + 0.8 * rnd(cfg.seed, i, STATIC + 4)))))
     budget[i] = who.budget * (0.6 + 0.8 * rnd(cfg.seed, i, STATIC + 5))
+    if (STYLES) {
+      const r = rnd(cfg.seed, i, STATIC + 40)
+      let k = 0
+      while (k < S - 1 && r >= STYLE_CDF[p][k]) k++
+      const st = STYLE_LIST[k]
+      const jit = (j: number) => 0.6 + 0.9 * rnd(cfg.seed, i, STATIC + 41 + j)
+      style[i] = k
+      wDist[i] = ((st.w.time * jit(0) + st.w.walk * jit(1)) / STYLE_MEAN.dist)
+      wCrowd[i] = st.w.crowd * jit(2)
+      wPrice[i] = st.w.price * jit(3) - STYLE_MEAN.price
+      wNovel[i] = st.w.novel * jit(4)
+      noise[i] = st.noise
+      patience[i] = st.patience
+      // pasul fiecăruia, ca în campus-sim: între 0,8 și 1,25 din viteza liberă, plus ce adaugă stilul
+      speedMul[i] = (0.8 + 0.45 * rnd(cfg.seed, i, STATIC + 46)) * st.speed
+      budget[i] *= st.budget
+    }
     adopter[i] = rnd(cfg.seed, i, STATIC + 6) < cfg.adoption ? 1 : 0
     ticketed.forEach((name, bit) => {
       const share = scenario.events.find((e) => e.venue === name)!.ticketShare! * (TICKET_BIAS[who.id] ?? 0.6)
       if (rnd(cfg.seed, i, STATIC + 8 + bit) < share) ticket[i] |= 1 << bit
     })
-    const g = GATES[rnd(cfg.seed, i, STATIC + 7) < 0.5 ? 0 : 1]
+    const gk = rnd(cfg.seed, i, STATIC + 7) < 0.5 ? 0 : 1
+    const g = GATES[gk]
+    entryGate[i] = gk
+    place[i] = GATE_PLACE + gk
+    lastToilet[i] = arrive[i]
     curArea[i] = g
     px[i] = AREAS[g].x + AREAS[g].w / 2
     py[i] = AREAS[g].y + AREAS[g].h / 2
@@ -390,6 +483,10 @@ export function runDay(scenario: Scenario, mode: { flow: boolean; deals: boolean
   const lostNow = new Int32Array(V) // renunțări la coadă în pasul curent
   const waitSeries: number[][] = []
   const spent = new Float64Array(P)
+  const styleSpent = new Float64Array(S)
+  const styleBalked = new Int32Array(S)
+  const styleWait = new Float64Array(S)
+  const styleJoined = new Int32Array(S)
   const peopleByPersona = new Int32Array(P)
   for (let i = 0; i < N; i++) peopleByPersona[persona[i]]++
 
@@ -508,7 +605,9 @@ export function runDay(scenario: Scenario, mode: { flow: boolean; deals: boolean
     let bestCost = Infinity
     let bestWalk = 0
     for (let k = 0; k < GATES.length; k++) {
-      const walk = (Math.hypot(px[i] - gateX[k], py[i] - gateY[k]) * METERS_PER_UNIT) / EXIT.walkMPerMin
+      const walk = NET
+        ? (NET[place[i]][GATE_PLACE + k] * METERS_PER_UNIT) / walkSpeed(count[curArea[i]] / USABLE[curArea[i]]) / speedMul[i]
+        : (Math.hypot(px[i] - gateX[k], py[i] - gateY[k]) * METERS_PER_UNIT) / EXIT.walkMPerMin
       let ahead = 0
       if (withFlow) for (let t = s; t < Math.min(s + 6, routed[k].length); t++) ahead += routed[k][t]
       const cost = walk + (withFlow ? (queue[k] + ahead) / capPerMin : 0)
@@ -541,6 +640,58 @@ export function runDay(scenario: Scenario, mode: { flow: boolean; deals: boolean
     until[i] = s // alege acum unde mai stă; ofertele FLOW din zonele libere le vede ca oricine cu aplicația
     return true
   }
+
+  // --- 10.12 (REALISM): intrarea cu coadă, cozile care rămân la standuri, toaletele, densitatea în oameni/m² ---
+  /** Minutele de mers pe `meters`: jumătate de drum cu viteza zonei de plecare, jumătate cu a celei de sosire (Weidmann). */
+  const walkMin = (meters: number, from: number, to: number, i: number) =>
+    (meters / 2 / walkSpeed(count[from] / USABLE[from]) + meters / 2 / walkSpeed(count[to] / USABLE[to])) / speedMul[i]
+  /** STYLES: ce mai cântărește stilul omului pentru locul `v`, peste gust și drum. Aglomerația și coada le vede doar în apropiere
+   *  (sub ~300 m); prețul e față de media stilurilor (economul pierde la scump, cine nu se uită la preț câștigă puțin);
+   *  noutatea e un bonus pentru locurile în care n-a fost; fanul pune mai mult preț pe scenă. */
+  const styleCost = (i: number, v: number, dist: number) => {
+    let c = 0
+    const cat = vCat[v]
+    if (wCrowd[i] > 0 && dist < 600) {
+      c += wCrowd[i] * Math.max(0, count[vArea[v]] / AREAS[vArea[v]].cap - 0.5) * 2
+      const rate = COMMERCE[cat].rate
+      if (REALISM && rate > 0) c += (wCrowd[i] * ((vq[v] / rate) * DAY.stepMin)) / 10
+    }
+    c += (wPrice[i] * COMMERCE[cat].price) / 60
+    if (wNovel[i] > 0 && !(seenBits![i * WORDS + (v >> 5)] & (1 << (v & 31)))) c -= wNovel[i] * 0.5
+    if (style[i] === FAN && cat === 'scena') c -= 0.7
+    return c
+  }
+  const arrivals: number[][] = Array.from({ length: STEPS }, () => [])
+  if (REALISM) for (let i = 0; i < N; i++) if (arrive[i] < STEPS) arrivals[arrive[i]].push(i)
+  const entryQ: number[][] = GATES.map(() => [])
+  const entryHead = GATES.map(() => 0)
+  const entryPerStep = Math.round((ENTRY.lanesPerGate * ENTRY.perLanePerHour * DAY.stepMin) / 60)
+  const siteFull = ENTRY.fullShare * AREAS.reduce((t, a) => t + a.cap, 0)
+  const entrySeries: number[][] = []
+  let entryWaitSum = 0
+  let entryWaitMax = 0
+  let entered = 0
+  let leftNow = 0
+  let leftPrev = Infinity
+  let fullSteps = 0
+  const vq = new Float64Array(V) // coada fiecărui stand, în oameni, la sfârșitul pasului
+  const paid = new Float64Array(V)
+  let venueWaitSum = 0
+  let venueJoined = 0
+  let venueQueuePersonMin = 0
+  const toiletUnits = Math.round((cfg.people / 2) * (1 / TOILETS.womenPer + 1 / TOILETS.menPer + 1 / TOILETS.urinalPer))
+  // pozițiile reale ale cabinelor nu le știm: presupunem că sunt puse unde sunt oamenii și că fiecare merge la cele mai libere
+  // din apropiere, deci socotim o singură coadă pe toată stațiunea (vezi TOILETS în shared/world.ts)
+  const toiletPerStep = [toiletUnits * (DAY.stepMin / TOILETS.useMin)]
+  const tq = new Float64Array(1)
+  const tJoin = new Float64Array(1)
+  let toiletTrips = 0
+  let toiletWaitSum = 0
+  let toiletWaitMax = 0
+  let toiletPeakQueue = 0
+  const peakPerM2 = new Float64Array(A)
+  const minCritic = new Int32Array(A)
+  const toiletEvery = TOILETS.everyMin / DAY.stepMin
 
   for (let s = 0; s < STEPS; s++) {
     const min = DAY.startMin + s * DAY.stepMin
@@ -580,7 +731,7 @@ export function runDay(scenario: Scenario, mode: { flow: boolean; deals: boolean
         prevTruth[a] = truth
       }
       // starea e vizibilă tuturor celor cu FLOW; sugestia de a pleca o primesc doar cei anunțați de o alertă (mai jos)
-      penalty[a] = CROWD_PEN[areaStatus[a]]
+      penalty[a] = areaStatus[a] === 'aglomerat' && !cfg.penalizeBusy ? 0 : CROWD_PEN[areaStatus[a]]
       areaSlots[a] = Math.max(0, Math.floor(AREAS[a].cap * FREE_UP_TO) - known)
       prev2Density[a] = prevDensity[a]
       prevDensity[a] = density
@@ -657,7 +808,36 @@ export function runDay(scenario: Scenario, mode: { flow: boolean; deals: boolean
     for (let v = 0; v < V; v++) if (dealOn[v]) deals.push(v)
     dealsAt.push(deals)
 
+    // Intrarea (REALISM): cine sosește stă la coadă la poarta lui; fiecare poartă trece `entryPerStep` oameni pe pas.
+    // Peste 90% din capacitatea stațiunii intră câți au ieșit în pasul trecut („unul iese, unul intră”).
+    if (REALISM) {
+      for (const i of arrivals[s]) {
+        entryQ[entryGate[i]].push(i)
+        state[i] = 3
+      }
+      let room = present >= siteFull ? leftPrev : Infinity
+      if (present >= siteFull) fullSteps++
+      for (let k = 0; k < GATES.length; k++) {
+        const n = Math.min(entryPerStep, entryQ[k].length - entryHead[k], Math.floor(room))
+        for (let t = 0; t < n; t++) {
+          const i = entryQ[k][entryHead[k]++]
+          state[i] = 1
+          count[curArea[i]]++
+          present++
+          entered++
+          until[i] = s + 1
+          const w = (s - arrive[i]) * DAY.stepMin
+          entryWaitSum += w
+          entryWaitMax = Math.max(entryWaitMax, w)
+        }
+        room -= n
+      }
+      entrySeries.push(entryQ.map((q, k) => q.length - entryHead[k]))
+      leftNow = 0
+    }
+
     for (let i = 0; i < N; i++) {
+      if (REALISM && (state[i] === 0 || state[i] === 3)) continue
       if (state[i] === 0) {
         if (s < arrive[i]) continue
         state[i] = 1
@@ -673,6 +853,7 @@ export function runDay(scenario: Scenario, mode: { flow: boolean; deals: boolean
         count[curArea[i]]--
         if (curVenue[i] >= 0) occ[curVenue[i]]--
         present--
+        leftNow++
         continue
       }
       if (until[i] > s) continue
@@ -683,6 +864,20 @@ export function runDay(scenario: Scenario, mode: { flow: boolean; deals: boolean
       const usesFlow = mode.flow && adopter[i] === 1
       const to = redirect[i] - 1 // zona primită într-o sugestie pe care a urmat-o, sau -1
       redirect[i] = 0
+      // Toaleta (REALISM): după 2 băuturi sau la 3 ore de la ultima vizită, omul merge la toaleta din apropiere și stă la coadă.
+      // Rămâne în zona lui, deci doar pierde timp: nu cumpără și nu se mută cât stă acolo.
+      if (REALISM && to < 0 && (drinks[i] >= TOILETS.afterDrinks || s - lastToilet[i] >= toiletEvery)) {
+        const z = 0
+        const wait = (Math.max(0, tq[z] + tJoin[z] + 1 - toiletPerStep[z]) / toiletPerStep[z]) * DAY.stepMin
+        tJoin[z]++
+        toiletTrips++
+        toiletWaitSum += wait
+        toiletWaitMax = Math.max(toiletWaitMax, wait)
+        drinks[i] = 0
+        lastToilet[i] = s
+        until[i] = s + Math.max(1, Math.ceil((wait + TOILETS.useMin) / DAY.stepMin))
+        continue
+      }
       let n = 0
       if (to >= 0) {
         // a urmat sugestia unei alerte: alege doar între locurile din zona primită (tot sugestii FLOW, k ≥ 4)
@@ -693,8 +888,21 @@ export function runDay(scenario: Scenario, mode: { flow: boolean; deals: boolean
         for (let k = 0; k < 4; k++) candidates[n++] = pick(cdf[p], rnd(cfg.seed, i, base + k))
         if (usesFlow) {
           // FLOW adaugă alternative din zone libere și, dacă există, oferte.
-          candidates[n++] = pick(cdfFree[p], rnd(cfg.seed, i, base + 4))
-          candidates[n++] = pick(cdfFree[p], rnd(cfg.seed, i, base + 5))
+          if (cfg.sameCategory && candidates[0] >= 0) {
+            // aceeași categorie cu prima alegere a omului (ce voia să facă), dintr-o zonă liberă; altfel nicio sugestie
+            const want = vCat[candidates[0]]
+            for (let q = 0; q < 2; q++) {
+              let got = -1
+              for (let t = 0; t < SAME_TRIES && got < 0; t++) {
+                const v = pick(cdfFree[p], rnd(cfg.seed, i, SAME_K + base * 2 * SAME_TRIES + q * SAME_TRIES + t))
+                if (v >= 0 && vCat[v] === want) got = v
+              }
+              candidates[n++] = got
+            }
+          } else {
+            candidates[n++] = pick(cdfFree[p], rnd(cfg.seed, i, base + 4))
+            candidates[n++] = pick(cdfFree[p], rnd(cfg.seed, i, base + 5))
+          }
           if (SEES_DEALS[areaStatus[curArea[i]]])
             candidates[n++] = pick(cdfDeal[p], rnd(cfg.seed, i, base + 6))
         }
@@ -713,8 +921,10 @@ export function runDay(scenario: Scenario, mode: { flow: boolean; deals: boolean
         if (k === 6 && dealSlots[v] <= 0) continue
         const dx = VENUES[v].x - px[i]
         const dy = VENUES[v].y - py[i]
-        const dist = Math.sqrt(dx * dx + dy * dy)
-        let score = lnW[p][v] - dist / 600 + 0.7 * rnd(cfg.seed, i, base + 8 + k)
+        const dist = NET ? NET[place[i]][v] : Math.sqrt(dx * dx + dy * dy) // REALISM: pe alei, nu în linie dreaptă
+        let score = STYLES
+          ? lnW[p][v] - (wDist[i] * dist) / 600 + 0.7 * noise[i] * rnd(cfg.seed, i, base + 8 + k) - styleCost(i, v, dist)
+          : lnW[p][v] - dist / 600 + 0.7 * rnd(cfg.seed, i, base + 8 + k)
         if (usesFlow) score += (dealSlots[v] > 0 ? DEAL_BONUS : 0) - penalty[vArea[v]]
         if (score > bestScore) {
           bestScore = score
@@ -728,7 +938,9 @@ export function runDay(scenario: Scenario, mode: { flow: boolean; deals: boolean
         continue
       }
       const meters = bestDist * METERS_PER_UNIT
-      const travel = Math.ceil(meters / 75 / DAY.stepMin) // ~75 m pe minut
+      const travel = REALISM
+        ? Math.ceil(walkMin(meters, curArea[i], vArea[best], i) / DAY.stepMin) // viteza scade cu densitatea (Weidmann)
+        : Math.ceil(meters / 75 / DAY.stepMin) // ~75 m pe minut
       walkedM += meters
       const a = vArea[best]
       if (bestFromFlow && a !== curArea[i]) areaSlots[a]--
@@ -749,7 +961,9 @@ export function runDay(scenario: Scenario, mode: { flow: boolean; deals: boolean
       curArea[i] = a
       px[i] = VENUES[best].x
       py[i] = VENUES[best].y
+      place[i] = best
       visits[best]++
+      if (seenBits) seenBits[i * WORDS + (best >> 5)] |= 1 << (best & 31)
 
       const cat = vCat[best]
       const c = COMMERCE[cat]
@@ -763,7 +977,20 @@ export function runDay(scenario: Scenario, mode: { flow: boolean; deals: boolean
         const price = c.price * (0.7 + 0.6 * rnd(cfg.seed, i, base + 14))
         const pay = withDeal && !jackpot ? price * (1 - cfg.discount) : price // cu Jackpot se plătește prețul întreg
         if (budget[i] >= pay) {
-          if (served[best] < c.rate) {
+          // REALISM: omul vede coada (cei rămași din pașii trecuți și cei veniți acum) și renunță dacă ar aștepta peste toleranța lui.
+          const waitMin = REALISM ? (Math.max(0, vq[best] + served[best] + 1 - c.rate) / c.rate) * DAY.stepMin : 0
+          const joins = REALISM
+            ? waitMin <= QUEUE_TOLERANCE_MIN[cat] * patience[i] * (0.5 + rnd(cfg.seed, i, QUEUE_K + decisions[i]))
+            : served[best] < c.rate
+          if (joins) {
+            if (REALISM) {
+              stay += Math.ceil(waitMin / DAY.stepMin)
+              venueWaitSum += waitMin
+              venueJoined++
+              styleWait[style[i]] += waitMin
+              styleJoined[style[i]]++
+              if (TOILETS.drinkCats.includes(cat) && drinks[i] < 255) drinks[i]++
+            }
             served[best]++
             budget[i] -= pay
             revenue[best] += pay
@@ -771,6 +998,7 @@ export function runDay(scenario: Scenario, mode: { flow: boolean; deals: boolean
             if (stayed[i]) stayRevenue += pay
             revenueSoFar += pay
             spent[p] += pay
+            styleSpent[style[i]] += pay
             gross += price
             tx[best]++
             if (withDeal && !jackpot) {
@@ -780,6 +1008,7 @@ export function runDay(scenario: Scenario, mode: { flow: boolean; deals: boolean
             if (withDeal && jackpot && prizes < cfg.prizesPerDay) prizes++ // după ultimul premiu, omul cumpără ca oricine
           } else {
             lost[best]++ // coadă prea mare: pleacă fără să cumpere
+            styleBalked[style[i]]++
             lostNow[best]++
             lostSoFar++
             lostValue += pay
@@ -790,7 +1019,29 @@ export function runDay(scenario: Scenario, mode: { flow: boolean; deals: boolean
       until[i] = s + travel + stay
     }
 
-    servedPrev.set(served)
+    if (REALISM) {
+      // Standurile servesc `rate` pe pas; restul rămâne la coadă. Pentru reguli (stand plin, oferte), „cât de ocupat e” = coada rămasă
+      // plus cei serviți: cu coadă, standul e plin.
+      for (let v = 0; v < V; v++) {
+        const rate = COMMERCE[vCat[v]].rate
+        if (rate <= 0) continue
+        paid[v] = Math.min(rate, vq[v] + served[v]) // tranzacțiile făcute de fapt la casă în acest pas (le văd senzorii)
+        vq[v] = Math.max(0, vq[v] + served[v] - rate)
+        venueQueuePersonMin += vq[v] * DAY.stepMin
+        servedPrev[v] = Math.round(vq[v]) + Math.min(served[v], rate)
+      }
+      for (let k = 0; k < tq.length; k++) {
+        tq[k] = Math.max(0, tq[k] + tJoin[k] - toiletPerStep[k])
+        toiletPeakQueue = Math.max(toiletPeakQueue, tq[k])
+      }
+      tJoin.fill(0)
+      leftPrev = leftNow
+      for (let a = 0; a < A; a++) {
+        const d = count[a] / USABLE[a]
+        if (d > peakPerM2[a]) peakPerM2[a] = d
+        if (d > CRITIC_PER_M2) minCritic[a] += DAY.stepMin
+      }
+    } else servedPrev.set(served)
     peakPresent = Math.max(peakPresent, present)
     for (let a = 0; a < A; a++) {
       if (count[a] > peak[a]) {
@@ -815,7 +1066,9 @@ export function runDay(scenario: Scenario, mode: { flow: boolean; deals: boolean
       waitSeries.push(
         WAIT_VENUES.map((v) => {
           const rate = COMMERCE[vCat[v]].rate
-          const wait = WAIT.serviceMin + (Math.max(0, served[v] + lostNow[v] - rate) / rate) * DAY.stepMin
+          const wait = REALISM
+            ? WAIT.serviceMin + (vq[v] / rate) * DAY.stepMin // coada adevărată, care rămâne de la un pas la altul
+            : WAIT.serviceMin + (Math.max(0, served[v] + lostNow[v] - rate) / rate) * DAY.stepMin
           return Math.min(WAIT.maxMin + 1, Math.round(wait)) // peste maxMin, „peste 30 de minute”
         }),
       )
@@ -825,7 +1078,7 @@ export function runDay(scenario: Scenario, mode: { flow: boolean; deals: boolean
     // Ce măsoară senzorii la sfârșitul pasului; FLOW decide pe asta la începutul pasului următor.
     if (estimate) {
       txZone.fill(0)
-      for (let v = 0; v < V; v++) txZone[vArea[v]] += served[v]
+      for (let v = 0; v < V; v++) txZone[vArea[v]] += REALISM ? paid[v] : served[v]
       const obs = observe({ people: count, total: present, tx: txZone, txCap: TX_CAP }, cfg.seed, s, cfg.sensorNoise, cfg.adoption)
       estSeries.push(
         estimate(present, obs).map((z, a) => {
@@ -954,6 +1207,54 @@ export function runDay(scenario: Scenario, mode: { flow: boolean; deals: boolean
         : undefined,
       stay: { offered: stayOffered, accepted: stayAccepted, revenue: Math.round(stayRevenue) },
     },
+    byStyle: STYLES
+      ? STYLE_LIST.map((st, k) => {
+          let people = 0
+          for (let i = 0; i < N; i++) if (style[i] === k) people++
+          return {
+            id: st.id,
+            name: st.name,
+            people,
+            avgSpend: people ? Math.round(styleSpent[k] / people) : 0,
+            balked: styleBalked[k],
+            avgWaitMin: styleJoined[k] ? Math.round((styleWait[k] / styleJoined[k]) * 10) / 10 : 0,
+          }
+        })
+      : undefined,
+    realism: REALISM
+      ? {
+          entry: {
+            lanesPerGate: ENTRY.lanesPerGate,
+            perStep: entryPerStep,
+            entered,
+            neverIn: N - entered,
+            avgWaitMin: entered ? Math.round((entryWaitSum / entered) * 10) / 10 : 0,
+            maxWaitMin: entryWaitMax,
+            peakQueue: Math.max(0, ...entrySeries.map((r) => r.reduce((t, x) => t + x, 0))),
+            queue: entrySeries,
+            fullMin: fullSteps * DAY.stepMin,
+          },
+          venues: {
+            joined: venueJoined,
+            balked: sum(lost),
+            avgWaitMin: venueJoined ? Math.round((venueWaitSum / venueJoined) * 10) / 10 : 0,
+            queuePersonMin: Math.round(venueQueuePersonMin),
+          },
+          toilets: {
+            units: toiletUnits,
+            trips: toiletTrips,
+            avgWaitMin: toiletTrips ? Math.round((toiletWaitSum / toiletTrips) * 10) / 10 : 0,
+            maxWaitMin: Math.round(toiletWaitMax),
+            peakQueue: Math.round(toiletPeakQueue),
+          },
+          density: AREAS.map((a, k) => ({
+            id: a.id,
+            usableM2: Math.round(USABLE[k]),
+            peakPerM2: Math.round(peakPerM2[k] * 100) / 100,
+            minCritic: minCritic[k],
+          })),
+        }
+      : undefined,
     est: useEst
       ? {
           series: estSeries,
@@ -1116,6 +1417,7 @@ export function compareDays(base: DayResult, flow: DayResult, flowNoDeals: DayRe
   if (base.exit.wave && flow.exit.wave)
     add(`Vânzări în ora de după headliner (de la ${base.exit.wave.at})`, base.exit.wave.salesAfter, flow.exit.wave.salesAfter, false, ' lei')
   add('Vânzări încasate', base.kpi.revenue, flow.kpi.revenue, false, ' lei')
+  add('Vânzări fără reducere (prețul întreg)', base.kpi.gross, flow.kpi.gross, false, ' lei')
   add('Tranzacții', base.kpi.transactions, flow.kpi.transactions, false)
   add('Vânzări pierdute la coadă', base.kpi.lostSales, flow.kpi.lostSales, true)
   add('Mers pe jos, medie pe persoană', base.kpi.avgWalkM, flow.kpi.avgWalkM, true, ' m')
@@ -1192,6 +1494,8 @@ const SPREAD_LABELS = [
   'Treceri peste 85%',
   'Minute-persoană la coadă la ieșire',
   'Vârful cozii la ieșire',
+  'Vânzări fără reducere (prețul întreg)',
+  'Tranzacții',
 ]
 const minutesFoarte = (d: DayResult) => d.areas.reduce((x, a) => x + a.minFoarte, 0)
 const effects = (base: DayResult, flow: DayResult, noDeals: DayResult) => [
@@ -1205,6 +1509,8 @@ const effects = (base: DayResult, flow: DayResult, noDeals: DayResult) => [
   pct(base.kpi.crossings, flow.kpi.crossings),
   pct(base.exit.queuePersonMin, flow.exit.queuePersonMin),
   pct(base.exit.peakQueue, flow.exit.peakQueue),
+  pct(base.kpi.gross, flow.kpi.gross),
+  pct(base.kpi.transactions, flow.kpi.transactions),
 ]
 const PRECISION_LABELS = [
   'Eroarea estimării (MAPE), %',
