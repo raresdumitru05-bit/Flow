@@ -311,7 +311,7 @@ export function OpsDashboard() {
               </button>
             </header>
             <div className="phone">
-              <iframe key={demoN} src={`/p?pid=demo-${demoN}`} title="Aplicația participantului" />
+              <iframe key={demoN} src={`/p/harta?pid=demo-${demoN}`} title="Aplicația participantului" />
             </div>
           </div>
           <div className="card">

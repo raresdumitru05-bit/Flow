@@ -11,9 +11,9 @@ Prototip de hackathon (HACKSTAGE): strat de crowd management pentru stațiunea N
 **Demo-ul live**, pe http://localhost:4000: scenariul scurt din 15 iulie, cu aprobare manuală, QR pentru juriu și aplicația de telefon.
 
 - Operatorul: `/` (ajunge la `/live`). Cod: `src/ops/OpsDashboard.tsx`.
-- Aplicația participantului, pentru telefon și QR: `/p`. Cod: `src/participant/ParticipantApp.tsx`.
+- Aplicația participantului, pentru telefon și QR: `/p`, cu paginile ei Acasă (`/p`), Hartă (`/p/harta`), Oferte (`/p/oferte`), Info (`/p/info`) și Povestea (`/p/poveste`). Cod: `src/participant/` (rama e `ParticipantApp.tsx`).
 
-Fiecare adresă își servește doar paginile și datele ei; paginile celeilalte sunt trimise acolo. Regula e pe server, după portul pe care sosește cererea (`server/index.ts`), nu în browser. Simularea pe zile rulează pe un fir separat (`server/simWorker.ts`), ca să nu țină pe loc demo-ul live.
+Fiecare adresă își servește doar paginile și datele ei; paginile celeilalte sunt trimise acolo. Regula e pe server, după portul pe care sosește cererea (`server/index.ts`), nu în browser; decizia e funcția `portRule` din `shared/routes.ts`, care are test. Simularea pe zile rulează pe un fir separat (`server/simWorker.ts`), ca să nu țină pe loc demo-ul live.
 
 ## Comenzi
 
@@ -57,6 +57,7 @@ Fără `OPS_KEY` în `.env`, operatorul demo-ului live și pornirea unei simulă
 ## Unde ce se schimbă
 
 - Demo live — zone (poziție și rază pe imagine), program, trasee, texte publice: `shared/fixture.ts`
+- Aplicația participantului (`/p`), în `src/participant/`: rama (bara cu „Urgență”, mesajele care nu așteaptă, taburile) e `ParticipantApp.tsx`; paginile sunt `Home.tsx`, `MapPage.tsx`, `Deals.tsx`, `Info.tsx`, `Story.tsx`; adresele și navigarea sunt în `route.tsx`; singurul loc care vorbește cu serverul e `data.ts` (`useParticipant`); textul Poveștii, cu locurile libere pentru echipă și cifrele modelului, e în `storyText.ts`; curentul din primul ecran e `FlowField.tsx`, planetele `Orrery.tsx`. Stilurile: `src/styles/participant.css`.
 - Simularea pe zile — cele 146 de locuri din legendă, zonele și capacitățile lor, personalitățile, scenariile, prețurile: `shared/world.ts`. Tot aici: seara cu headliner (`HEADLINER`), ordinea zilelor (`DAYS`, `dayOf`) și ipotezele fixe ale ieșirii (`EXIT`).
 - Ieșirea pe porți (P1-1): în `server/daysim.ts` (valul după headliner, coada la porți, `gateOf`, „mai stai” în `staysOn`, `DayResult.exit`, `SimRun.exit`); setările `exitShare`, `exitLaneM`, `stayAccept`.
 - Modelul pe agenți și comparația cu/fără FLOW: `server/daysim.ts` (`runDay`, `compareDays`)
@@ -78,9 +79,67 @@ Fără `OPS_KEY` în `.env`, operatorul demo-ului live și pornirea unei simulă
 - Prezentarea conceptului, pe înțelesul tuturor (PDF, 15 pagini, 8.12): `design/prezentare/FLOW-concept.pdf`. Textul și designul sunt în `design/prezentare/build.py`, care scrie `FLOW-concept.html` (harta vine din `design/schite/harta-detaliata.html`). Refacere: `python design/prezentare/build.py`, apoi Chrome: `chrome --headless=new --no-pdf-header-footer --print-to-pdf=design/prezentare/FLOW-concept.pdf file:///…/design/prezentare/FLOW-concept.html`. Cifrele din PDF sunt cele din `design/rezultate-flow-v2.md`; dacă se schimbă modelul, se schimbă și acolo.
 - Design: skill-ul `apple-design`; pentru web se aplică doar fundamentele (accesibilitate, culoare, tipografie, layout, text).
 
-## Unde suntem (10 decembrie 2026; ultimele schimbări de cod sunt din 8.12 noaptea)
+## Unde suntem (10 decembrie 2026)
 
 Secțiunea aceasta este pentru o conversație nouă: ce merge, ce a rămas deschis și ce nu a fost verificat. Se rescrie când se schimbă starea.
+
+**FLOW Premium (brief din 10.12, `design/prompt-flow-premium.md`): Etapele 1–4 sunt făcute pe 10.12; a rămas o decizie a echipei.**
+- Schița aprobată: `design/schite/flow-premium-directie.html`. Echipa a răspuns „Da, cu recomandările” la cele șase decizii din ea (10.12).
+- **Ce e construit.** Doar aspect și structură: `shared/rules.ts`, `shared/world.ts`, `server/daysim.ts` și `server/sim.ts` sunt neatinse.
+  - `/p` are cinci pagini cu adresă proprie: Acasă, Hartă, Oferte, Info, Povestea. Prima deschidere arată Acasă; următoarele pornesc de la ultimul tab folosit (ținut pe dispozitiv; telefoanele de probă cu `?pid=` nu îl țin). Telefonul de probă al operatorului pornește pe Hartă.
+  - Sus plutesc pe toate paginile, separat, sigla cu „simulat” sub ea și butonul rotund „Urgență” (vezi mai jos, „Bara de sus”). Mesajul aprobat al organizatorului, mesajul de urgență și cererea de ajutor apar pe orice pagină, fără animație.
+  - **Cine nu are vibe vede acum mesajul aprobat**, cu butonul „Alege un vibe”. Înainte se pierdea, pentru că serverul nu dă alternativă fără vibe.
+  - Harta e pe tot ecranul, cu fișa jos pe telefon și alături de la 900 px: stand (descriere, meniu, drum), ofertă (revendicare, cod, QR), „Ne întâlnim?”, mesajul cu alternativa. Are filtre pe categorii. Traseul și stațiunea se încadrează deasupra fișei; zoomul și mențiunea OpenStreetMap urcă deasupra ei.
+  - Vibe-ul nu mai e un ecran care blochează: e o fișă peste hartă.
+  - **Reparații cerute de echipă pe 10.12, după ce a văzut aplicația:**
+    - bara de jos e o pastilă plutitoare, cu indicatorul care alunecă la tabul curent (`TabBar` din `src/components/Phone.tsx`; aceeași în telefonul din HUD);
+    - fișa hărții se trage cu degetul sau cu mouse-ul (`src/participant/Sheet.tsx`): în sus până se vede toată, în jos până rămâne doar mânerul, cu patru trepte; conținutul se derulează doar când e sus de tot; mișcarea e doar `transform`;
+    - inelul albastru de focus apare doar la navigarea din tastatură (`data-kbd` pe `<html>`, pus în `src/main.tsx`), iar evidențierea la atingere e oprită;
+    - zoomul hărții: măsurat în browser, sacadarea venea din liniile punctate ale străzilor, aleilor și căii ferate, desenate pe toată lungimea lor din OpenStreetMap (zeci de mii de unități în afara cadrului). Acum se desenează doar bucățile din cadru (`vline` din `NibiruMapDetailed.tsx`; harta arată la fel), stratul cu hexagoane nu se mai redesenează în timpul animației, iar standurile sunt ascunse cât ține ea. Sacadările însumate pe șase trepte de zoom au scăzut de la ~500–700 ms la ~300–400 ms, iar cea mai lungă de la ~120–145 ms la ~40–70 ms (pe laptop; pe telefon, nemăsurat).
+  - Standurile sunt pătrate albe pe harta de la `/p` și pe telefonul din HUD; punctele rotunde rămân ale simulării. Desenul hărții are în continuare, sub ele, dreptunghiurile standurilor în culorile pe categorii (`NibiruMapDetailed`): harta confirmată de echipă nu a fost schimbată. Harta din Simulare păstrează culorile pe categorii, iar a operatorului punctele gri.
+  - Acasă (refăcută pe 10.12 seara, după schița aprobată): curentul de linii (decor, nu arată oameni); titlul pe două rânduri, cu o frază; cardul „Acum” (zona ta și starea ei, câte zone sunt libere cu forma stării fiecăreia, ce urmează din program, butonul „Vezi harta”); apoi cardurile, planetele ca filtru de categorii și „Cum merge”, cu un drum de exemplu care se desenează o dată, când ajunge pe ecran. Drumul de exemplu nu are culori de stare și nu arată scenariul demo-ului. **Rândul „Urmează aici” din card apare doar cât zona ta e „Liber” și nu e pe ecran niciun mesaj al organizatorului sau modul urgență**, și arată doar programul din zona ta, niciodată altă zonă: altfel ar suna a invitație într-un loc care se umple sau ar trimite oamenii undeva înaintea operatorului. Clasele cardului sunt `.acum…` (`.now` e a HUD-ului). „De ce FLOW” s-a mutat în Povestea, iar chemarea de la capăt a dispărut. Pagina are 4,8 ecrane la 375 px (înainte 8,4).
+  - Povestea: locuri libere pentru echipă, fapte din jurnalul proiectului și cifrele din `design/rezultate-flow-v2.md`, cu cele slabe marcate „mai slab”. **Dacă se schimbă modelul, se schimbă și `src/participant/storyText.ts`.**
+  - Info: „Urgență” explicată, punctele de ajutor cu minute pe alei, programul, intrările și locuri „de completat cu organizatorii”.
+  - Sistemul: tokens noi în `src/styles/tokens.css` (margine de control, roz de selecție, auriu, cele două curbe NIBIRU, `--display`). În CSS rămân doar greutățile 400 și 700, pentru că `font-weight: 800` devenea Arial Black pe Windows; două etichete din desenul hărții (`NibiruMapDetailed`) sunt încă la 800. Stilurile participantului se încarcă pe toate paginile, deci clasele lor nu au voie să repete nume din HUD sau de la operator. Movul e culoarea ofertelor și în telefonul din HUD.
+  - Telefonul din HUD: fișa standului stă lipită jos (doar CSS; `DayUser` nu s-a schimbat). Nu are Acasă și Poveste.
+  - Titlurile sunt în Barlow Condensed 700 (licență OFL-1.1), din pachetul `@fontsource/barlow-condensed` 5.3.1 (dependență de dezvoltare; echipa a aprobat descărcarea pe 10.12). Intră prin `--display` și `--ds` din tokens; restul textului e în Geist (vezi mai jos). Până se încarcă, fontul sistemului e micșorat la lățimea lui (`Display Fallback`), ca titlurile să nu iasă din ecran. La telefon ajung trei fișiere, ~45 KB în total.
+  - **Textul și chenarele, cerute de echipă pe 10.12 după modelul tickets.beach-please.ro:**
+    - textul obișnuit e în Geist (licență OFL-1.1, pachetul `@fontsource-variable/geist` 5.3.1, a doua dependență de dezvoltare adăugată; cerut de echipă), în toată aplicația, prin `--font`; titlurile rămân în Barlow Condensed. La telefon ajung ~55 KB în plus;
+    - textul din chenare e griul stins `--muted` (#adadad, 8,4:1 pe chenar), titlurile și ce e subliniat rămân albe, la fel mesajul organizatorului și „Urgență”;
+    - chenarele au granulație și o lumină ușoară de sus (`--grain`, `--card-light` din tokens), iar fundalul paginii o granulație mai slabă (`--grain-bg`). Zgomotul e generat în CSS (SVG), nu e imaginea lor. Prima variantă era prea tare și echipa a respins-o; cea de acum e potrivită după măsurătoarea de pe site-ul lor (4% pe fundal, 6% pe chenare);
+    - **pe ecrane de calculator granulația e la 45% din cea de pe telefon** (cerut de echipă pe 10.12 seara: în Simulare și în demo-ul live arăta ca puricii de televizor). Cauza, măsurată: pe un laptop (1,25 pixeli de ecran pe pixel CSS) fiecare punct se vede separat, la contrast întreg; pe telefon punctele sunt sub ce distinge ochiul și se topesc, deci se vede cam 40–60% din contrast. Regula e la sfârșitul lui `tokens.css`, pe `max-resolution: 1.74dppx`, și ține pentru toate paginile, inclusiv `/p` deschis pe calculator. După: abaterea granulației pe chenare a scăzut de la 0,051 la 0,023, iar textul gri din chenare are cel puțin 5,5:1 și peste cel mai luminos punct (înainte ~3,1:1). Văzut pe Simulare, Operatorul din HUD, operatorul live și Info, la 1,25; pe un monitor extern sau pe un ecran Retina, nevăzut.
+  - **Bara de sus, cerută de echipă pe 10.12 după-amiaza** (`ParticipantApp.tsx`, stilurile `.p-bar`, `.brand`, `.logo`, `.sos-fab` din `participant.css`):
+    - nu mai e o pastilă comună: sigla și „Urgență” plutesc separat, iar golul dintre ele lasă atingerile să treacă la pagină; un văl întunecat sus (`.p-top::before`) ține sigla lizibilă peste hartă;
+    - sigla FLOW e desenată (componenta `Logo`: litere dintr-o singură linie, cu două valuri albastre în O), nu scrisă, deci nu depinde de fonturi;
+    - „simulat” stă sub siglă, scris cu marker (Permanent Marker, licență Apache-2.0, pachetul `@fontsource/permanent-marker` 5.3.1, a treia dependență de dezvoltare; echipa a aprobat instalarea pe 10.12; ~30 KB la telefon). Rămâne alb plin, pe fiecare pagină: e mențiunea că aglomerația e simulată. Insigna „SIMULARE” de pe hartă a rămas;
+    - „Urgență” e un cerc roșu de 62 px, sus în dreapta, cu plusul și cuvântul „Urgență”, cu strălucire care stă pe loc (una care pulsează ar părea o alertă). **Echipa a cerut să dispară „cerere de ajutor” de pe buton**; explicația a rămas în mesajul de confirmare, în pagina Info și în eticheta pentru cititoarele de ecran. Roșul lui nu e culoarea de stare. Butonul din telefonul HUD și cel de la capătul paginii Acasă sunt cele vechi;
+    - pe ecran lat, legăturile dintre pagini au pastila lor, la mijloc.
+  - **Documentarea cerută de echipă pe 10.12** (cum pui informația fără să încarci ecranul): concluziile, ce am măsurat pe fiecare pagină `/p` și cinci propuneri sunt în `design/cercetare-si-sugestii.md`, secțiunea 4. **Propunerile 1–3 sunt făcute pe 10.12 seara, la cererea echipei** („Da, fă-le”); 4 și 5 au schiță, `design/schite/acasa-acum-sus.html`, **aprobată de echipă pe 10.12 seara („Da, toate patru”) și legată**: Acasă cu cardul „Acum” și pagina scurtată (vezi mai sus), harta mică din Info cu numele punctelor de ajutor și „Tu” în locul zonelor (`labelDir` pe `HELP` din `shared/paths.ts`, etichetele în `FestivalMap`), filtre cu nume scurte pe hartă (`CAT_SHORT` din `MapPage.tsx`; se văd 4 în loc de 3). Etichetele zonelor nu se calcă pe harta mare, doar pe cea mică din Info (măsurat; prima mea afirmație era greșită). Schița e un singur fișier cu capturile și fonturile înăuntru, generat de un script care nu e în proiect; se vede pe http://localhost:3000/design/schite/acasa-acum-sus.html cât rulează `flow`. Făcute:
+    - Oferte: fără ofertă activă, cardul scrie doar „Nicio ofertă activă acum” și când apare una, fără reducerea mare (`DealCard` din `Deals.tsx`);
+    - fișa hărții are X sus în dreapta când arată un stand, oferta sau „Ne întâlnim?” (`onClose` la `Sheet`), iar butoanele „Închide” și „Anulează” de jos au dispărut. Butonul „Înapoi” al telefonului închide fișa: alegerea pune o intrare în istoric (`pick` din `MapPage.tsx`), iar X-ul o scoate;
+    - Info: cardul „Urgență” are o frază, butonul și „Sună la 112”; restul e sub „Cum funcționează”.
+    Verificat în browser la 375 px și la 1280 px (X-ul). Pe loc se reparaseră două texte: „în tabul Program” a devenit „în Program” (`shared/venueInfo.ts`; `/p` nu are tab Program) și acordul din nota fișei unui stand.
+  - Fără plăți și fără date inventate pe `/p` (timpi de coadă, Jackpot).
+- **Decizie rămasă la echipă:**
+  - **Primul ecran semăna ca structură cu cel de pe beach-please.ro** (bară-pastilă, rând mic, titlu, două butoane). Echipa n-a răspuns explicit. Din 10.12 seara seamănă mai puțin: bara nu mai e pastilă, iar sub titlu e cardul „Acum”, nu două butoane.
+- **Verificat pe 10.12**, pe porturile 3100 și 4100 (demo-ul cap-coadă și regula pe porturi pe varianta de demo; restul pe cea de lucru):
+  - demo-ul live cap-coadă, cu operatorul real și telefonul lui de probă: pornire, alertă, nimic pe telefon înainte de aprobare, aprobare, mesaj și alternativă, traseu, „Am ajuns”, ofertă, revendicare, cod și QR;
+  - „Urgență” cap-coadă: confirmare, drum, operatorul preia, anulare; și cerută de cineva fără vibe, de pe Acasă (fișa de vibe nu acoperă drumul);
+  - „Mod urgență” pornit de operator: mesajul pe fiecare pagină, fără ofertă pe hartă, fără „Ne întâlnim?”, Oferte suspendate; apoi oprit;
+  - ecranul de rezultate, pe telefon și la operator;
+  - regula pe porturi, cerere cu cerere;
+  - toate paginile la lățimea unui telefon și la 1280 px, cu „Urgență” deasupra în fiecare stare;
+  - Operatorul demo-ului live, Simularea, Operatorul din HUD în ziua 1 și telefonul din HUD în ziua 4;
+  - fontul titlurilor: diacriticele românești (Ș, Ț, Ă, Â, Î) vin din font; titlurile încap la lățimea unui telefon pe toate paginile, fără derulare pe orizontală; la 1280 px, văzute doar primul ecran din Acasă și „Cum merge”;
+  - bara de sus nouă, la 320, 375 și 1280 px: „Urgență” deasupra cu fișa de vibe deschisă, cu confirmarea, cu cererea trimisă și în „Mod urgență”; cererea de ajutor cap-coadă pornită din cerc; atingerea din golul dintre siglă și buton ajunge la pagină; inelul de focus la tastatură;
+  - **seara, după cele șapte schimbări** (pe 3100 și 4100, varianta de lucru): demo-ul cap-coadă din nou (pornire, „Aglomerat” în cardul „Acum” înainte de aprobare, aprobare, mesajul deasupra cardului, alternativa, traseul, „Am ajuns”, oferta cu punct și filtru, fișa cu X, revendicare, cod și QR, închidere cu X și cu „Înapoi”, cardul revendicat în Oferte); „Mod urgență” pornit și oprit (Oferte suspendate); Acasă la 320, 375 și 1280 px, fără derulare pe orizontală; drumul din „Cum merge” desenat la 375 și la 1280; harta mică din Info cu patru etichete care nu se calcă și nu ies din cadru; filtrele (4 întregi la 375 px, filtrarea merge); „De ce FLOW” în Povestea; ecranul de încărcare cu sigla nouă;
+  - 49 de teste trec, `tsc` curat, build OK (17:40, cu tot ce e mai sus).
+- **Neverificat:**
+  - rândul „Urmează aici” ascuns într-o zonă care nu e „Liber”: regula a fost strânsă după ce am văzut cardul cu „Aglomerat”, iar după aceea l-am văzut doar ascuns de mesajul organizatorului;
+  - un telefon real (atingerea, viteza curentului);
+  - „reduce motion” în aplicație (văzut doar în schiță);
+  - fontul titlurilor pe un telefon real și fontul de rezervă `Display Fallback`: dacă numele lui din `local()` nu există pe un telefon, titlul apare prea mare până se încarcă Barlow;
+  - animațiile în mișcare: panoul de browser era în fundal și nu desena cadre, deci în aplicație s-au văzut doar stările de capăt.
 
 **Faza curentă din `design/master-prompt-flow-v2.md`:** P0-1 și P0-2 sunt gata pe 8.12. **P0-3 e gata pe 8.12 seara** (schița `design/schite/p0-3-prognoza.html` aprobată și legată). **P1-1 e gata pe 8.12 seara** (schița `design/schite/p1-1-iesirea.html` aprobată și legată). Detalii și rezultate: `design/p1-1-iesirea.md`. **P1-2 (timpi de așteptare) e gata pe 8.12 seara** (schița `design/schite/p1-2-asteptare.html` aprobată și legată). **P1-3 (Jackpot) e gata pe 8.12 seara** (schița `design/schite/p1-3-jackpot.html` aprobată și legată). **P2, ales de echipă pe 8.12 seara: densitatea în oameni/m² și punctul de întâlnire cu prietenii, amândouă gata** (schița `design/schite/p2-intalnire.html` aprobată și legată). Restul P2 (`/p` ca telefonul din HUD, „Ce știm despre tine”, seara Beach, Please! cu 150.000) nu a fost ales.
 
@@ -198,7 +257,7 @@ Secțiunea aceasta este pentru o conversație nouă: ce merge, ce a rămas desch
   - Wi-Fi-ul are și o eroare fixă de ±10% pe zonă și zi;
   - eșantionul aplicației e presupus reprezentativ (limita e scrisă în aplicație, nu e modelată).
 
-**Merge și a fost verificat în browser** (47 de teste trec, `tsc` curat, build OK pe 8.12 noaptea):
+**Merge și a fost verificat în browser** (49 de teste trec, `tsc` curat, build OK pe 10.12):
 
 - HUD-ul cu Simulare, Operator și Utilizator, legate de aceeași zi și oră, pe adresa lui (3000).
 - Demo-ul live separat, pe adresa lui (4000), la cererea echipei din 8.12: fiecare adresă refuză datele celeilalte, iar demo-ul live răspunde în milisecunde și cât timp rulează simularea. HUD-ul nu mai are comutatorul „Ziua aleasă / Demo live”, doar un link „Demo live ↗”; telefonul de probă al demo-ului live este în pagina operatorului de pe 4000.
@@ -238,7 +297,7 @@ Secțiunea aceasta este pentru o conversație nouă: ce merge, ce a rămas desch
 **Neverificat:**
 
 - Pe un telefon real: atingerea standurilor și zoomul cu două degete.
-- Regulile care despart cele două adrese nu au test automat; au fost verificate de mână, cerere cu cerere, pe ambele porturi și prin tunel.
+- Regula care desparte cele două adrese are din 10.12 test pe funcția de decizie (`shared/routes.test.ts`). Legarea ei în server a fost verificată de mână pe ambele porturi; prin tunel, ultima dată pe 8.12.
 - QR-ul scanat cu un telefon real. Pe Wi‑Fi-ul WGS_A1_Etaj7 telefonul nu ajunge la laptop (rețeaua pare să izoleze dispozitivele), deci adresa din rețeaua locală nu merge; cu `npm run tunel` QR-ul duce la un link `trycloudflare.com`, măsurat de pe laptop pe 8.12: aplicația în sub o secundă, datele în 0,2–0,4 s. După pornire, linkul a avut nevoie de până la un minut ca să înceapă să răspundă. (localhost.run prin SSH mergea, dar cu 1–4 KB/s.)
 - Apelul către Claude: nu există `ANTHROPIC_API_KEY` în `.env`, deci tot ce s-a văzut până acum este textul pe reguli.
 - Setarea „reduced motion” și o trecere completă cu skill-ul `apple-design`.
@@ -247,9 +306,9 @@ Secțiunea aceasta este pentru o conversație nouă: ce merge, ce a rămas desch
 **Limite cunoscute:**
 
 - La zoomul de pornire standurile sunt la ~3 px unul de altul, deci o atingere poate nimeri vecinul; după 2–3 măriri alege exact.
-- Harta nu se mută singură ca să încadreze traseul ales.
-- `/p` are, din 8.12 noaptea, standuri pe hartă, fișe cu meniu și „Ne întâlnim?”, dar nu are timpii de coadă, „Cel mai rapid loc pentru mâncare”, Jackpot și tabul Program: acestea sunt doar în telefonul din HUD (vin din simularea pe zile).
-- Cardul de recomandare și tabul de oferte din `/p` sunt cele vechi.
+- Pe `/p`, harta încadrează traseul deasupra fișei. În HUD și la operator nu se mută singură.
+- `/p` nu are timpii de coadă, „Cel mai rapid loc pentru mâncare” și Jackpot: sunt doar în telefonul din HUD (vin din simularea pe zile). Programul e în pagina Info.
+- Acasă desenează harta detaliată ca SVG pentru „Cum merge”; cât încetinește un telefon slab nu e măsurat.
 - Telefonul din HUD arată „Mesaj de la organizator” oricui e într-o zonă aglomerată. După P0-2, sugestia de a pleca ajunge doar la cei anunțați, deci textul poate părea o notificare trimisă tuturor. Nu e schimbat.
 
 **Întrebări rămase la echipă:**
@@ -262,8 +321,8 @@ Secțiunea aceasta este pentru o conversație nouă: ce merge, ce a rămas desch
 
 **Propuse și neîncepute** (detalii în `design/cercetare-si-sugestii.md`): restul P2 din `design/master-prompt-flow-v2.md` (ecranul „Ce știm despre tine”, seara Beach, Please! cu ~150.000 de oameni), datele realiste și capacitățile din suprafața reală (`design/propunere-date-realiste.md`, lăsate pentru după concurs), M4 cozi reale la standuri (schimbă baza, cere recalibrare), clip de prezentare randat din Remotion.
 
-**Cum lucrează echipa:** schimbările vizuale mari se arată întâi ca schiță separată și se leagă în aplicație abia după aprobare. Serverele de previzualizare sunt în `.claude/launch.json`: `flow` (3000 și 4000, varianta de lucru), `flow-public` (aceleași porturi, varianta de demo cu tunel; nu merge în același timp cu `flow`) și `remotion` (3001). Lansatorul pune `PORT` egal cu portul din configurație, deci `flow-public` trebuie să rămână pe 3000: cu 4000 s-ar ciocni cu `LIVE_PORT` (serverul se oprește acum cu un mesaj clar).
+**Cum lucrează echipa:** schimbările vizuale mari se arată întâi ca schiță separată și se leagă în aplicație abia după aprobare. Serverele de previzualizare sunt în `.claude/launch.json`: `flow` (3000 și 4000, varianta de lucru), `flow-public` (aceleași porturi, varianta de demo cu tunel; nu merge în același timp cu `flow`), `flow-alt` (3100 și 4100, varianta de lucru, pentru când porturile obișnuite sunt ocupate) și `remotion` (3001). Lansatorul pune `PORT` egal cu portul din configurație, deci `flow-public` trebuie să rămână pe 3000: cu 4000 s-ar ciocni cu `LIVE_PORT` (serverul se oprește acum cu un mesaj clar).
 
-**Starea serverelor.** Pe 10.12 nu rula niciun server de previzualizare. Pe 9.12, la cererea echipei, rulase `flow-public` (demo-ul live cu link public; aplicația îl oprește singură după un timp). Linkul public se schimbă la fiecare pornire, deci cel vechi nu mai e valabil; prin el `/api/sim` e refuzat (verificat: 404). Pentru demo: pornește `flow-public` și ia linkul din jurnalul lui sau din QR-ul paginii operatorului. Pentru lucru la cod: pornește `flow`.
+**Starea serverelor.** Pe 10.12 seara, la cererea echipei, a rulat `flow` (varianta de lucru, 3000 și 4000, fără link public). `dist/` a fost refăcut la 17:40 și are tot ce s-a lucrat pe 10.12; `npm run tunel` îl reface oricum singur. Echipa a oprit lucrul pe 10.12 seara. Mai vechi: Pe 10.12 rula pe 3000 și 4000 `flow-public` (demo-ul cu link public), pornit din altă conversație la 10:48. **`npm run build` din 10.12 i-a înlocuit fișierele din `dist/`, deci linkul public arată de atunci interfața nouă**, cu procesul de server vechi: demo-ul și `/p/…` merg pe 4000, dar `/p/harta` cerut pe 3000 nu e trimis pe 4000 până la repornire. Orice `npm run build` schimbă pe loc ce servește un `flow-public` pornit. Verificările din 10.12 s-au făcut pe `flow-alt`, oprit la sfârșit. După-amiaza, echipa a repornit `flow-public` (alt link public), iar `dist/` a fost refăcut la 13:37 cu reparațiile de mai sus și cu fontul: asta arată acum 3000, 4000 și linkul public. Pe 9.12, la cererea echipei, rulase `flow-public` (demo-ul live cu link public; aplicația îl oprește singură după un timp). Linkul public se schimbă la fiecare pornire, deci cel vechi nu mai e valabil; prin el `/api/sim` e refuzat (verificat: 404). Pentru demo: pornește `flow-public` și ia linkul din jurnalul lui sau din QR-ul paginii operatorului. Pentru lucru la cod: pornește `flow`.
 
-**Git.** Folderul e depozit git din 9.12 (un commit al echipei, „starea din 8 decembrie 2026”). Nu se face commit sau push fără ca echipa să ceară.
+**Git.** Folderul e depozit git din 9.12, cu `origin` pe GitHub (`raresdumitru05-bit/Flow`, ramura `main`). Tot ce s-a lucrat pe 10.12 (FLOW Premium, bara de sus, documentarea și cele cinci propuneri, granulația pe calculator) e într-un singur commit, făcut și urcat pe 10.12 seara la cererea echipei. Nu se face commit sau push fără ca echipa să ceară.

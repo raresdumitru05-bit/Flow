@@ -143,6 +143,56 @@ M3, M4 și M5 schimbă și ziua de bază (fără FLOW), deci după fiecare trebu
 
 **Deja în notițele voastre, dar lipsesc din aplicația aceasta:** butonul „Ai nevoie de ajutor?”, mesajul „Oprește-te și uită-te în jur”, zona închisă temporar de operator, sectoarele din fața scenei și culoarele de evacuare (ideile 2–6 din `crowd-control-festivaluri.md`).
 
+## 4. Cum pui informația în aplicație fără să o încarci (10.12.2026)
+
+Cerută de echipă pe 10.12: documentare de pe internet și din aplicații reale, apoi comparația cu `/p`. Mai jos e ce am găsit, ce am măsurat la noi și ce propun. **Toate cele cinci propuneri sunt făcute pe 10.12 seara**, la cererea echipei; 4 și 5 după schița aprobată.
+
+### Ce spun sursele
+
+Calitatea surselor: NN/g, Apple și WCAG sunt surse primare, citite. Ghidurile Ticket Fairy sunt părerea unui vânzător de bilete, fără date proprii. Pagina Material 3 despre fișe și un articol Medium nu s-au putut citi. Aplicațiile au fost văzute doar în capturile lor din App Store, nu folosite.
+
+- **Arată puțin, restul la o atingere** (NN/g, „progressive disclosure”): pe primul ecran stau doar lucrurile de care are nevoie aproape oricine; restul stă în spatele unui buton cu nume clar. **Cel mult două niveluri**; la trei, oamenii se pierd. Ce e pe primul ecran e citit ca „important”.
+- **Nu ascunde ce ține de siguranță** și nici ce trebuie comparat dintr-o privire.
+- **Fișa de jos** (NN/g, Apple): peste hartă, fișa nu blochează harta; are trepte, iar pe treapta mică stă ce contează cel mai mult. Are mereu un buton vizibil de închidere, nu doar mânerul. Butonul „Înapoi” al telefonului o închide. O singură fișă odată, fără fluxuri lungi în ea.
+- **Ținte de atingere**: minimum 1 cm pe 1 cm (NN/g), adică în jur de 38 px; WCAG 2.2 cere minimum 24 px și recomandă 44 px la butoanele importante. Punctele dese pe o hartă sunt greu de nimerit, deci trebuie și o listă.
+- **Text** (Apple, NN/g): taie orice cuvânt care nu ajută; butoanele încep cu un verb și spun ce se întâmplă; o stare goală spune ce poți face mai departe; textul greu se citește mai încet pe telefon, deci pe ecran mic rămâne esențialul.
+- **Ordinea** (Apple): cel mai important sus; lucrurile care țin unul de altul stau grupate, cu spațiu între grupuri.
+- **Aplicații de festival** (Ticket Fairy, păreri): harta și programul la o atingere; timpii de mers între locuri; o secțiune de siguranță ușor de găsit; text mare și contrast pentru soare și noapte; notificări rare.
+- **Ce am văzut în capturi**: Glastonbury deschide cu „On now” și „Upcoming”, are cinci taburi, filtre cu pictogramă pe hartă și butoane rotunde plutitoare; fișa unui concert are X, titlu, două rânduri de text și două butoane late. Google Maps, în navigare, ține în fișă un singur lucru mare („6 min”) și un rând mic sub el. Sziget pune sub siglă un rând scurt, înclinat.
+- **Colțurile de sus sunt cel mai greu de ajuns cu o mână** (NN/g spune că mijlocul ecranului e cel mai ușor). „Urgență” sus în dreapta e alegerea echipei; mai există în pagina Info și la capătul paginii Acasă.
+
+### Ce am măsurat la `/p`, la lățimea unui telefon (375 px)
+
+| Pagina | Cuvinte pe primul ecran | Cuvinte în total | Ecrane de derulat |
+|---|---|---|---|
+| Acasă | 48 | 303 | 8,4 |
+| Hartă (fișa de răsfoire) | ~15 pe treapta mică | 101 | fișă |
+| Fișa unui stand | 33 | 33 | fișă |
+| Oferte | 39 | 39 | 1 |
+| Info | 161 | 376 | 3,2 |
+| Povestea | 78 | 497 | 6,4 |
+
+- **Bine deja**: fișa hărții începe cu un singur lucru („Ești la … · ora · starea”); există listă pe lângă puncte; timpii de mers sunt peste tot; starea are și formă, nu doar culoare; nimic nu trece de două niveluri (tab, fișă, stand); „Urgență” are 62 px.
+- **Info e pagina cea mai încărcată**: 161 de cuvinte pe primul ecran, din care ~60 doar în cardul „Urgență”.
+- **Oferte se contrazice**: scrie mare „-20% la orice băutură” și imediat sub „Nicio ofertă activă acum”.
+- **Acasă deschide cu prezentarea, nu cu „acum”**: fâșia cu zona și starea e ultimul lucru de pe primul ecran, iar pagina are 8,4 ecrane.
+- **Fișa standului** se închide cu un buton lat „Închide”, jos; nu are X sus. Butonul „Înapoi” al telefonului nu o închide, ci pleacă de pe pagină: asta reiese din cod (selecția nu intră în istoricul browserului), nu am apăsat „Înapoi” ca să văd.
+- **Etichetele zonelor**: corectat pe 10.12 seara, după măsurare. Pe harta mare nu se calcă între ele (375 px, cu fișa jos și la jumătate). Se calcă doar pe harta mică din Info: „Center Stage” peste „Parteneri” (14 × 17 px) și „Arena” peste „Acces” (11 × 4 px).
+
+### Propuneri, în ordinea în care le-aș face
+
+1. **Oferte**: când nu e nicio ofertă activă, cardul spune doar asta și ce urmează („Ofertele apar când…”), fără procentul mare.
+2. **Fișa standului**: X sus în dreapta și închidere cu „Înapoi”.
+3. **Info**: cardul „Urgență” rămâne cu o frază și butonul; explicația lungă trece sub „Cum funcționează”.
+4. **Acasă**: fâșia „acum” urcă imediat sub titlu și primește zonele libere și următorul concert; pagina se scurtează. E schimbare de structură, deci întâi schiță.
+5. **Harta mică din Info** cu numele punctelor de ajutor în locul zonelor, și filtre cu nume scurte pe harta mare (încap 4 în loc de 3; cu pictograme nu se câștigă nimic). Întâi schiță.
+
+Schița pentru 4 și 5: `design/schite/acasa-acum-sus.html` (10.12 seara), cu patru decizii pentru echipă la sfârșit. **Aprobată de echipă pe 10.12 seara și legată în aplicație** (toate cele patru decizii: da). Măsurat după: Acasă are 4,8 ecrane și 242 de cuvinte (înainte 8,4 și 303); pe primul ecran, 57 de cuvinte.
+
+Făcut pe loc pe 10.12, fiind greșeli de text: „Vezi ce cântă în tabul Program” a devenit „în Program” (`/p` nu are tab Program) și acordul din nota fișei („Descriere demonstrativă, scrisă”).
+
+Surse pentru secțiunea 4: https://www.nngroup.com/articles/progressive-disclosure/ ; https://www.nngroup.com/articles/bottom-sheet/ ; https://www.nngroup.com/articles/touch-target-size/ ; https://www.nngroup.com/articles/mobile-content-is-twice-as-difficult/ ; https://developer.apple.com/design/human-interface-guidelines/sheets ; https://developer.apple.com/design/human-interface-guidelines/layout ; https://developer.apple.com/design/human-interface-guidelines/writing ; https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html ; https://www.ticketfairy.com/blog/app-ux-for-100000-festival-goers-real-time-updates-offline-maps-and-safety ; https://www.ticketfairy.com/blog/festival-app-ux-for-roots-music-fans-prioritizing-set-times-safety-inclusive-design ; capturi App Store: https://apps.apple.com/us/app/official-glastonbury-app-2025/id6502346488 , https://apps.apple.com/us/app/sziget-festival/id886794508 , https://apps.apple.com/us/app/google-maps/id585027354 , https://apps.apple.com/us/app/disneyland/id1022164656
+
 ## Surse
 
 | # | Sursă | Stare |

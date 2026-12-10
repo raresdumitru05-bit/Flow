@@ -34,7 +34,7 @@ const PLACES: [RegExp, string][] = [
 ]
 
 const BY_CAT: Record<Cat, string> = {
-  scena: 'Scenă de concerte. Vezi ce cântă în tabul Program.',
+  scena: 'Scenă de concerte. Vezi ce cântă în Program.',
   experienta: 'Experiență din stațiune.',
   sport: 'Teren deschis, se joacă pe rând.',
   music: 'Music spot cu DJ și bar.',

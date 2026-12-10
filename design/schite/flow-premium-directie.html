@@ -1,0 +1,1014 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Schiță · FLOW Premium · direcție creativă (Etapa 1)</title>
+<!-- Schiță de sine stătătoare: fără fonturi sau scripturi din afară. Geometria hărții (GEO) e un extras din
+     shared/mapReal.ts, shared/fixture.ts și shared/paths.ts, făcut pe 10.12.2026; traseele sunt calculate cu routeBetween. -->
+<style>
+:root {
+  --bg: #000; --sunken: #0a0a0a; --surface: #111; --surface-2: #1c1c1c;
+  --line: rgba(255, 255, 255, 0.14); /* pe negru = #242424, separatorul NIBIRU */
+  --line-strong: #6b6b6b; /* margine de control: 3,2–3,9:1 */
+  --text: #fff; --muted: #b4b4b4;
+  --pink: #ffa0d1; --pink-line: #ff93d9; --flow: #bce7ff; --purple: #c1a5fc; --gold: #ddbb63;
+  --liber: #74ca3b; --aglomerat: #f5b83d; --foarte: #ff6a6a;
+  --radius: 24px; --radius-sm: 14px; --tap: 48px;
+  --font: 'Helvetica Neue', Helvetica, Arial, system-ui, sans-serif;
+  --display: var(--font); --ds: 1;
+  /* cele două curbe NIBIRU */
+  --ease: cubic-bezier(.25, 1, .5, 1); --ease-out: cubic-bezier(.16, 1, .3, 1);
+  --t-press: 140ms; --t-state: 320ms; --t-reveal: 720ms;
+}
+.t-cond { --display: 'Bahnschrift', 'DIN Condensed', 'Arial Narrow', var(--font); --ds: 1.26; }
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font); font-size: 17px; line-height: 1.45; }
+h1, h2, h3, h4, p, ul, ol, dl, dd, figure { margin: 0; }
+ul, ol { padding: 0; list-style: none; }
+button { font: inherit; color: inherit; cursor: pointer; }
+a { color: inherit; }
+:focus-visible { outline: 3px solid var(--flow); outline-offset: 2px; }
+[hidden] { display: none !important; }
+.muted { color: var(--muted); }
+.small { font-size: 14px; }
+.eyebrow { display: block; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+
+/* Titlurile: majuscule, strânse. Spațierea literelor e singurul lucru care se mișcă în ele. */
+.display { font-family: var(--display); font-weight: 700; text-transform: uppercase; line-height: 1; letter-spacing: -.035em; }
+.h-hero, .h-phone { line-height: .9; }
+.t-cond .display { font-weight: 700; font-stretch: 75%; font-variation-settings: 'wdth' 75; letter-spacing: -.005em; line-height: .96; }
+.t-cond .h-hero, .t-cond .h-phone { line-height: .86; }
+.wide { letter-spacing: .045em; }
+.t-cond .wide { letter-spacing: .05em; }
+
+.btn { min-height: var(--tap); padding: 0 24px; border-radius: 999px; border: 1px solid transparent; font-weight: 700; font-size: 16px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; transition: transform var(--t-press) var(--ease), background-color var(--t-state) var(--ease); }
+.btn:active { transform: scale(.97); }
+.btn-primary { background: var(--pink); color: #000; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .5), inset 0 -2px 0 rgba(0, 0, 0, .14); }
+.btn-primary:hover { background: #ffb3da; }
+.btn-secondary { background: transparent; border-color: var(--text); }
+.btn-secondary:hover { background: rgba(255, 255, 255, .08); }
+.btn-ghost { background: var(--surface-2); border-color: var(--line-strong); }
+.btn-danger { background: var(--foarte); color: #000; }
+.btn-small { min-height: 44px; padding: 0 16px; font-size: 14px; }
+.actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.stack { display: flex; flex-direction: column; gap: 10px; }
+
+.sim-badge { font-size: 11px; font-weight: 700; letter-spacing: .08em; padding: 4px 8px; border-radius: 6px; border: 1.5px dashed var(--text); white-space: nowrap; }
+.chip { display: inline-flex; align-items: center; gap: 5px; font-size: 14px; font-weight: 700; white-space: nowrap; vertical-align: middle; }
+.chip svg, .m-lab svg { fill: currentColor; flex: none; }
+.chip-liber, .zl-liber { color: var(--liber); } .chip-aglomerat, .zl-aglomerat { color: var(--aglomerat); } .chip-foarte, .zl-foarte { color: var(--foarte); }
+.wordmark { font-size: 21px; font-weight: 700; letter-spacing: .02em; color: var(--flow); text-decoration: none; }
+/* „Urgență” = cerere de ajutor către operator. Mereu la vedere, niciodată animat. */
+.btn-sos { background: #2a0e0e; color: var(--foarte); border: 2px solid var(--foarte); min-height: 44px; padding: 2px 14px; border-radius: 999px; font-weight: 700; font-size: 14px; display: inline-flex; align-items: center; gap: 7px; text-align: left; line-height: 1.1; }
+.btn-sos svg { width: 16px; height: 16px; fill: currentColor; flex: none; }
+.btn-sos small { display: block; font-size: 11px; font-weight: 700; color: #ffb1b1; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .05); }
+.grain { position: absolute; inset: 0; pointer-events: none; background-image: var(--grain); opacity: .09; mix-blend-mode: screen; }
+
+/* Bara schiței: nu face parte din design */
+.draftbar { position: sticky; top: 0; z-index: 50; display: flex; align-items: center; gap: 10px 14px; flex-wrap: wrap; padding: 6px 16px; background: #000; border-bottom: 1px dashed var(--line-strong); font-size: 13px; }
+.draftbar strong { letter-spacing: .06em; text-transform: uppercase; margin-right: auto; }
+.draftbar button { min-height: 32px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--line-strong); background: var(--surface); font-size: 13px; }
+.draftbar button[aria-pressed="true"] { border-color: var(--flow); }
+
+/* ——— Primul ecran ——— */
+.hero { position: relative; min-height: max(620px, calc(100svh - 45px)); display: flex; flex-direction: column; overflow: hidden; --hs: 0; }
+.flowcv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.hero .flowcv { transform: translateY(calc(var(--hs) * 90px)); }
+.scrim { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(120% 85% at 0% 100%, rgba(0, 0, 0, .86) 0%, rgba(0, 0, 0, .5) 42%, transparent 72%), linear-gradient(to top, #000 0%, transparent 22%); }
+.appbar { position: relative; z-index: 2; margin: 14px 16px 0; display: flex; align-items: center; gap: 14px; padding: 8px 8px 8px 20px; border-radius: 999px; background: rgba(10, 10, 10, .92); border: 1px solid var(--line); }
+.appbar .where { color: var(--muted); font-size: 13px; }
+.appbar .links { display: none; gap: 4px; margin-left: 8px; }
+.appbar .links a { padding: 10px 14px; border-radius: 999px; font-size: 15px; font-weight: 700; text-decoration: none; color: var(--muted); transition: color var(--t-state) var(--ease), background-color var(--t-state) var(--ease); }
+.appbar .links a:hover { color: var(--text); background: rgba(255, 255, 255, .08); }
+.appbar .sim-badge { margin-left: auto; }
+.hero-copy { position: relative; z-index: 2; margin-top: auto; padding: 0 20px 28px; max-width: 1240px; display: flex; flex-direction: column; gap: 18px; transform: translateY(calc(var(--hs) * -70px)); opacity: calc(1 - var(--hs) * 1.5); }
+.h-hero { font-size: calc(min(19.2vw, 80px) * var(--ds)); }
+.ln { display: block; opacity: 0; transform: translateY(.22em); animation: rise var(--t-reveal) var(--ease-out) forwards; animation-delay: calc(var(--i) * 90ms + 120ms); }
+.ln.open { animation: rise var(--t-reveal) var(--ease-out) 300ms forwards, open 1700ms var(--ease-out) 420ms both; }
+@keyframes rise { to { opacity: 1; transform: none; } }
+@keyframes open { from { letter-spacing: -.085em; } to { letter-spacing: .045em; } }
+.hero-sub { max-width: 34em; font-size: 18px; color: #e4e4e4; }
+.decor-note { font-size: 13px; color: var(--muted); }
+@media (min-width: 760px) {
+  .appbar { margin: 18px 32px 0; }
+  .appbar .links { display: flex; }
+  .hero-copy { padding: 0 48px 44px; gap: 22px; }
+  .h-hero { font-size: calc(min(10.4vw, 160px) * var(--ds)); }
+  .ln:nth-child(-n+2) { display: inline-block; }
+  .hero-sub { font-size: 20px; }
+}
+@media (max-width: 759px) { .appbar .where { display: none; } .appbar { padding-left: 16px; gap: 8px; } .hero .scrim { background: linear-gradient(to top, #000 0%, rgba(0, 0, 0, .78) 38%, rgba(0, 0, 0, .35) 62%, transparent 80%); } }
+
+/* ——— Linia: traseul desenat pe aleile reale ——— */
+.linia { position: relative; height: 320vh; }
+.stage { position: sticky; top: 45px; height: calc(100svh - 45px); display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: 12px; padding: 20px 16px 16px; }
+.h2 { font-size: calc(clamp(38px, 6.4vw, 84px) * var(--ds)); }
+.lhead { display: flex; flex-direction: column; gap: 10px; }
+.lhead .h2 { font-size: calc(min(11.4vw, 56px) * var(--ds)); }
+.steps { display: flex; flex-direction: column; gap: 10px; }
+.steps li { display: none; padding: 12px 14px; border-radius: var(--radius-sm); background: var(--surface); border: 1px solid var(--line); font-size: 16px; }
+.steps li.cur { display: block; }
+.steps b { display: block; font-size: 22px; font-variant-numeric: tabular-nums; }
+@media (min-width: 900px) {
+  .stage { grid-template-columns: minmax(320px, 36%) 1fr; grid-template-rows: auto 1fr; column-gap: 40px; padding: 40px 48px 32px; }
+  .lhead { grid-column: 1; }
+  .lhead .h2 { font-size: calc(min(4.2vw, 64px) * var(--ds)); }
+  #lmap { grid-column: 2; grid-row: 1 / 3; }
+  .steps { grid-column: 1; align-self: end; }
+  .steps li { display: block; opacity: .3; transition: opacity var(--t-state) var(--ease); }
+  .steps li.on { opacity: 1; }
+}
+
+/* ——— Harta din schițe: aceeași geometrie reală peste tot ——— */
+.mapx { position: relative; overflow: hidden; background: var(--sunken); border-radius: var(--radius-sm); min-height: 200px; }
+.m-svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.m-out { fill: #0c0c0f; stroke: #2e2e36; stroke-width: 2; }
+.m-alley { fill: none; stroke: #2b2b33; stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
+.m-fac { fill: #17171b; stroke: #30303a; stroke-width: 1; }
+.m-arena, .m-scena { fill: #1d1c23; }
+.m-hex { fill: none; stroke: rgba(255, 255, 255, .05); stroke-width: 1; }
+.hx { stroke: none; fill-opacity: .22; } .hx-liber { fill: var(--liber); } .hx-aglomerat { fill: var(--aglomerat); fill-opacity: .3; } .hx-foarte { fill: var(--foarte); fill-opacity: .38; }
+.r-base, .r-flow, .r-draw { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.r-base { stroke: #000; stroke-width: calc(var(--u) * 9px); }
+.r-draw { stroke: var(--flow); stroke-width: calc(var(--u) * 5px); }
+/* Semnătura FLOW din aplicație: traseul curge în direcția de mers */
+.r-flow { stroke: var(--flow); stroke-width: calc(var(--u) * 5px); stroke-dasharray: calc(var(--u) * 9px) calc(var(--u) * 9px); animation: dash .9s linear infinite; }
+@keyframes dash { to { stroke-dashoffset: calc(var(--u) * -18px); } }
+.r-dest { fill: none; stroke: var(--flow); stroke-width: calc(var(--u) * 3px); r: calc(var(--u) * 9px); }
+.me-ring { fill: #000; stroke: var(--pink); stroke-width: calc(var(--u) * 2.5px); r: calc(var(--u) * 9px); }
+.me-dot { fill: var(--pink); r: calc(var(--u) * 4.5px); }
+.m-venue { stroke: #000; stroke-width: calc(var(--u) * 1.2px); r: calc(var(--u) * 3.4px); }
+.m-pick { fill: none; stroke: var(--pink-line); stroke-width: calc(var(--u) * 2.5px); r: calc(var(--u) * 8px); }
+.m-lab { position: absolute; transform: translate(-50%, -50%); white-space: nowrap; font-size: 11px; font-weight: 700; line-height: 1.25; background: rgba(0, 0, 0, .86); border: 1px solid var(--line); border-radius: 8px; padding: 2px 6px; display: inline-flex; align-items: center; gap: 4px; pointer-events: none; }
+.m-lab i { font-style: normal; color: var(--text); }
+.m-pin { background: #fff; color: #5b3e8a; border: 1.5px solid #000; border-radius: 50%; width: 22px; height: 22px; padding: 0; justify-content: center; font-weight: 700; font-size: 13px; }
+.m-offer { background: var(--purple); color: #000; border: 1.5px solid #000; font-weight: 700; }
+.m-note { position: absolute; left: 8px; top: 8px; z-index: 3; font-size: 11px; font-weight: 700; letter-spacing: .08em; padding: 3px 8px; border-radius: 6px; background: rgba(0, 0, 0, .82); border: 1px dashed var(--text); pointer-events: none; }
+.m-osm { position: absolute; right: 4px; bottom: 3px; z-index: 3; font-size: 10px; color: var(--muted); background: rgba(0, 0, 0, .6); padding: 0 5px; border-radius: 4px; }
+
+/* ——— Planșa ——— */
+.board { max-width: 1240px; margin: 0 auto; padding: 0 20px; }
+.sec { padding: 96px 0 0; display: flex; flex-direction: column; gap: 28px; }
+.sec-head { display: flex; flex-direction: column; gap: 12px; max-width: 46em; }
+.sec-head p { font-size: 19px; color: #dedede; }
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+.grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+.card h4 { font-size: 18px; margin-bottom: 8px; }
+.card ul.dots { list-style: disc; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; color: #dedede; font-size: 16px; }
+.spec { height: 170px; border-radius: var(--radius-sm); background: var(--sunken); border: 1px solid var(--line); margin-bottom: 14px; display: block; width: 100%; }
+
+.swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; }
+.sw { border: 1px solid var(--line); border-radius: var(--radius-sm); overflow: hidden; background: var(--surface); }
+.sw i { display: block; height: 56px; border-bottom: 1px solid var(--line); }
+.sw div { padding: 10px 12px; font-size: 14px; }
+.sw b { display: block; font-size: 15px; }
+.sw code { color: var(--muted); font-size: 13px; }
+.scale { display: flex; flex-direction: column; gap: 14px; }
+.scale > div { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 12px; align-items: baseline; border-top: 1px solid var(--line); padding-top: 12px; }
+.scale small { color: var(--muted); font-size: 13px; }
+.ease-demo { display: flex; flex-direction: column; gap: 14px; }
+.track { position: relative; height: 28px; border-radius: 999px; background: var(--surface-2); }
+.track i { position: absolute; left: 0; top: 0; width: 28px; height: 28px; border-radius: 50%; background: var(--flow); transition: left 900ms var(--e); }
+.ease-demo.go .track i { left: calc(100% - 28px); }
+.track + span { font-size: 14px; color: var(--muted); margin-top: -8px; }
+
+/* Planetele: un singur loc */
+.orrery { display: grid; grid-template-columns: 1fr; gap: 20px; align-items: center; }
+.orrery svg { width: 100%; height: auto; display: block; }
+.cats { display: flex; flex-wrap: wrap; gap: 8px; }
+.cats button { min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--line-strong); background: var(--surface); font-weight: 700; font-size: 15px; display: inline-flex; align-items: center; gap: 8px; transition: background-color var(--t-state) var(--ease); }
+.cats button:hover, .cats button:focus-visible { background: var(--surface-2); }
+.cats i { width: 12px; height: 12px; border-radius: 50%; }
+@media (min-width: 900px) { .orrery { grid-template-columns: 1.5fr 1fr; } }
+
+/* Ecranele de telefon */
+.screens { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(375px, 100%), 375px)); gap: 44px 32px; justify-content: center; }
+.screens figure { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.screens figcaption b { display: block; font-size: 18px; }
+.screens figcaption { font-size: 15px; color: var(--muted); min-height: 5.6em; }
+.phone { width: 100%; max-width: 375px; height: 760px; border-radius: 44px; border: 8px solid #1a1a1a; outline: 1px solid #383838; background: #000; position: relative; overflow: hidden; display: flex; flex-direction: column; }
+.pbar { display: flex; align-items: center; gap: 8px; padding: 12px 12px 8px 16px; position: relative; z-index: 4; }
+.pbar .sim-badge { margin-left: auto; }
+.pbar.over { position: absolute; left: 0; right: 0; top: 0; background: linear-gradient(to bottom, rgba(0, 0, 0, .88), rgba(0, 0, 0, 0)); }
+.scr { flex: 1; min-height: 0; position: relative; display: flex; flex-direction: column; }
+.scr-pad { padding: 4px 14px 14px; gap: 12px; overflow-y: auto; scrollbar-width: none; }
+.scr-pad > * { flex: none; }
+.tabbar { display: flex; justify-content: space-around; padding: 6px 8px 10px; background: rgba(10, 10, 10, .98); border-top: 1px solid var(--line); position: relative; z-index: 4; }
+.tabbar span { flex: 1; min-height: 50px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 11px; font-weight: 700; color: var(--muted); position: relative; }
+.tabbar span.active { color: var(--pink); }
+.tabbar svg { width: 24px; height: 24px; fill: currentColor; }
+.tabbar .dot { position: absolute; top: 5px; left: calc(50% + 8px); width: 10px; height: 10px; border-radius: 50%; background: var(--pink); border: 2px solid #0a0a0a; }
+.phone .scrim { background: linear-gradient(to top, #000 0%, rgba(0, 0, 0, .78) 40%, rgba(0, 0, 0, .3) 64%, transparent 80%); }
+.home-copy { position: relative; z-index: 2; margin-top: auto; padding: 0 20px 16px; display: flex; flex-direction: column; gap: 14px; }
+.h-phone { font-size: calc(64px * var(--ds)); }
+.home-copy .sub { font-size: 16px; color: #e4e4e4; }
+.nowstrip { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 14px; padding: 10px 12px; border-radius: var(--radius-sm); background: rgba(17, 17, 17, .92); border: 1px solid var(--line); }
+.nowstrip .sim-badge { margin-left: auto; }
+.scr-map .mapx { position: absolute; inset: 0; border-radius: 0; }
+.scr-map .m-note { top: 108px; left: 12px; z-index: 5; }
+.scr-map .m-osm { top: 110px; bottom: auto; right: 8px; z-index: 5; }
+.sheet .btn { padding: 0 16px; }
+.fchips { position: absolute; z-index: 4; top: 62px; left: 0; right: 0; display: flex; gap: 6px; padding: 0 12px; overflow: hidden; }
+.fchip { flex: none; min-height: 36px; padding: 0 13px; border-radius: 999px; background: rgba(17, 17, 17, .94); border: 1px solid var(--line-strong); font-size: 13px; font-weight: 700; display: inline-flex; align-items: center; }
+.fchip.on { background: var(--text); color: #000; border-color: var(--text); }
+.fchip-offer { border-color: var(--purple); color: var(--purple); }
+.sheet { position: absolute; z-index: 4; left: 0; right: 0; bottom: 0; background: var(--surface); border-top: 1px solid var(--line); border-radius: 24px 24px 0 0; padding: 8px 16px 16px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 -18px 40px rgba(0, 0, 0, .6), inset 0 1px 0 rgba(255, 255, 255, .06); }
+.grab { width: 40px; height: 5px; border-radius: 3px; background: var(--line-strong); align-self: center; margin-bottom: 2px; }
+.sheet h4 { font-size: 24px; line-height: 1.1; }
+.meta { color: var(--muted); font-size: 15px; display: flex; align-items: center; gap: 4px 8px; flex-wrap: wrap; }
+.offer { color: var(--purple); font-size: 26px; font-weight: 700; line-height: 1.1; }
+.eyebrow.offer-eb { color: var(--purple); }
+.qr { width: 112px; height: 112px; border-radius: 12px; background: #fff; color: #000; display: grid; place-items: center; font-size: 12px; font-weight: 700; text-align: center; margin: 0 auto; }
+.code { font-weight: 700; letter-spacing: .08em; text-align: center; font-size: 20px; }
+.msg { background: var(--surface); border: 2px solid var(--flow); border-radius: 20px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+.msg p { font-size: 16px; }
+.h-sec { font-size: calc(34px * var(--ds)); }
+.xgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.xcard { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 14px; display: flex; flex-direction: column; gap: 8px; min-height: 148px; font-weight: 700; font-size: 16px; line-height: 1.2; }
+.xcard svg { width: 44px; height: 44px; fill: none; stroke: var(--flow); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; margin-bottom: auto; }
+.xcard small { font-weight: 400; font-size: 13px; color: var(--muted); }
+.sos-card { border: 2px solid var(--foarte); background: #2a0e0e; border-radius: 20px; padding: 14px; display: flex; flex-direction: column; gap: 8px; }
+.sos-card h4 { color: var(--foarte); font-size: 20px; text-transform: uppercase; letter-spacing: .04em; }
+.sos-card p { font-size: 15px; }
+.rows li { display: flex; justify-content: space-between; gap: 10px; padding: 9px 0; border-top: 1px solid var(--line); font-size: 15px; }
+.rows li:first-child { border-top: 0; }
+.rows li span:last-child { color: var(--muted); white-space: nowrap; }
+.rows li b + span { color: var(--flow); font-weight: 700; }
+.ph { border: 1.5px dashed var(--line-strong); border-radius: var(--radius-sm); padding: 12px; font-size: 14px; color: var(--muted); }
+.ph b { color: var(--text); display: block; }
+.ph-photo { aspect-ratio: 16 / 9; display: grid; place-items: center; text-align: center; }
+.spine { position: relative; padding-left: 22px; display: flex; flex-direction: column; gap: 12px; }
+.spine::before { content: ''; position: absolute; left: 5px; top: 6px; bottom: 0; width: 2px; background: var(--flow); border-radius: 2px; }
+.spine > * { position: relative; }
+.spine .node::before { content: ''; position: absolute; left: -22px; top: 3px; width: 12px; height: 12px; border-radius: 50%; background: #000; border: 2px solid var(--flow); }
+.stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.stats > div { background: var(--surface-2); border-radius: var(--radius-sm); padding: 10px 12px; }
+.stats dt { font-size: 12px; color: var(--muted); line-height: 1.25; }
+.stats dd { font-size: 24px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.dim { position: absolute; inset: 0; z-index: 3; background: rgba(0, 0, 0, .55); }
+.vibe { min-height: 60px; text-align: left; padding: 10px 16px; border-radius: 18px; background: var(--surface-2); border: 1px solid var(--line-strong); display: flex; flex-direction: column; gap: 1px; }
+.vibe strong { font-size: 17px; } .vibe span { color: var(--muted); font-size: 14px; }
+.vibe.sel { border: 2px solid var(--pink-line); }
+
+/* Ecran lat și operator */
+.deskwrap { overflow-x: auto; border-radius: var(--radius); border: 1px solid var(--line); }
+.desk { min-width: 940px; aspect-ratio: 16 / 9; background: #000; display: flex; flex-direction: column; position: relative; }
+.desk .appbar { margin: 14px 16px 0; position: absolute; left: 0; right: 0; z-index: 5; }
+.desk .appbar .links { display: flex; }
+.desk .appbar .links a.on { color: var(--text); background: rgba(255, 255, 255, .1); }
+.desk-body { flex: 1; display: grid; grid-template-columns: 1fr 360px; min-height: 0; }
+.desk-body .mapx { border-radius: 0; }
+.desk-body .m-note { top: 78px; left: 16px; }
+.panel { border-left: 1px solid var(--line); background: var(--surface); padding: 84px 20px 20px; display: flex; flex-direction: column; gap: 12px; overflow: hidden; }
+.panel h4 { font-size: 26px; line-height: 1.1; }
+.o-spec { --liber: #9a9a9a; }
+.zones { width: 100%; border-collapse: collapse; font-size: 15px; }
+.zones th { text-align: left; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); padding: 6px 8px 6px 0; }
+.zones td { padding: 9px 8px 9px 0; border-top: 1px solid var(--line); }
+.zones .num { text-align: right; font-variant-numeric: tabular-nums; }
+.alert-pending { border: 2px solid var(--aglomerat); display: flex; flex-direction: column; gap: 10px; }
+.alert-summary { font-size: 19px; font-weight: 700; line-height: 1.3; }
+table.plain { width: 100%; border-collapse: collapse; font-size: 15px; }
+table.plain th, table.plain td { text-align: left; padding: 10px 12px 10px 0; border-top: 1px solid var(--line); vertical-align: top; }
+table.plain th { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); border-top: 0; }
+code { font-family: ui-monospace, Consolas, monospace; font-size: .92em; color: var(--flow); }
+.q { counter-reset: q; display: flex; flex-direction: column; gap: 12px; }
+.q li { counter-increment: q; display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 4px 12px; padding: 18px 20px; }
+.q li::before { content: counter(q); grid-row: 1 / 3; font-size: 34px; font-weight: 700; color: var(--pink); line-height: 1; }
+.q b { font-size: 18px; }
+.q span { color: #dedede; font-size: 16px; }
+.q em { font-style: normal; color: var(--flow); font-weight: 700; }
+
+/* Subsolul paginii Acasă: marea, tot din linii */
+.sea { margin-top: 120px; position: relative; padding: 0 20px 36px; display: flex; flex-direction: column; gap: 18px; align-items: flex-start; overflow: hidden; }
+.sea > svg { width: 100%; height: 130px; display: block; }
+.wave { fill: none; stroke: var(--flow); stroke-width: 1.2; animation: wave linear infinite; }
+@keyframes wave { to { transform: translateX(calc(var(--wl) * -1)); } }
+.sea-row { display: flex; align-items: center; gap: 12px 16px; flex-wrap: wrap; width: 100%; max-width: 1240px; margin: 0 auto; font-size: 14px; color: var(--muted); }
+.sea-row .btn-sos { margin-right: auto; }
+
+/* Fără mișcare: setarea sistemului sau comutatorul din bară. Totul apare în starea finală. */
+.still *, .still *::before { animation: none !important; transition: none !important; }
+.still html, html.still { scroll-behavior: auto; }
+.still .ln { opacity: 1; transform: none; }
+.still .ln.open { letter-spacing: .045em; }
+.still .linia { height: auto; }
+.still .stage { position: static; height: auto; }
+.still .stage .mapx { aspect-ratio: 1.16; }
+.still .steps li { display: block; opacity: 1; }
+</style>
+</head>
+<body>
+
+<div class="draftbar">
+  <strong>Schiță · FLOW Premium · Etapa 1: direcție creativă</strong>
+  <button id="tMotion" type="button" aria-pressed="true">Mișcare: <b>pornită</b></button>
+  <button id="tType" type="button" aria-pressed="false">Titluri: <b>font de sistem</b></button>
+</div>
+
+<!-- ═══ Primul ecran al paginii Acasă, în mărime naturală ═══ -->
+<header class="hero" id="hero">
+  <canvas class="flowcv" id="heroFlow" aria-hidden="true"></canvas>
+  <div class="grain" aria-hidden="true"></div>
+  <div class="scrim" aria-hidden="true"></div>
+  <nav class="appbar" aria-label="FLOW">
+    <a class="wordmark" href="#hero">FLOW</a>
+    <span class="where">NIBIRU · Costinești</span>
+    <span class="links"><a href="#ecrane">Hartă</a><a href="#ecrane">Oferte</a><a href="#ecrane">Poveste</a><a href="#ecrane">Info</a></span>
+    <span class="sim-badge">SIMULAT</span>
+    <i data-sos></i>
+  </nav>
+  <div class="hero-copy">
+    <p class="eyebrow">Joi, 15 iulie 2027 · NIBIRU, Costinești</p>
+    <h1 class="display h-hero"><span class="ln" style="--i:0">Mergi</span> <span class="ln" style="--i:1">pe unde</span> <span class="ln open">e liber.</span></h1>
+    <p class="hero-sub">FLOW îți arată cât de plină e fiecare zonă din stațiune și drumul pe alei spre una mai liniștită. În prototip, aglomerația e simulată.</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="#ecrane">Vezi harta</a>
+      <a class="btn btn-secondary" href="#planete">Descoperă NIBIRU</a>
+    </div>
+    <p class="decor-note">Liniile sunt decor: nu arată oameni și nu vin din simulare. Mișcă cursorul prin ele; fără cursor, ocolesc singure un punct care se plimbă.</p>
+  </div>
+</header>
+
+<!-- ═══ Semnătura: linia devine traseu, pe aleile reale ═══ -->
+<section class="linia" id="linia" aria-label="Traseul de la o zonă aglomerată la una liberă">
+  <div class="stage">
+    <div class="lhead">
+      <p class="eyebrow">Semnătura · linia se desenează când derulezi</p>
+      <h2 class="display h2">De la înghesuială <span class="wide">la loc.</span></h2>
+    </div>
+    <div class="mapx" id="lmap"></div>
+    <ol class="steps">
+      <li data-at="0"><b>21:40</b>Center Stage se umple înainte de Irina Rimes (22:00). <i data-chip="foarte"></i></li>
+      <li data-at=".22"><b>21:45</b>Operatorul aprobă mesajul. Abia atunci ajunge la tine.</li>
+      <li data-at=".42"><b id="lmin">6 min pe alei</b>până la Roata Panoramică, în Muzeul Planetelor. <i data-chip="liber"></i></li>
+    </ol>
+  </div>
+</section>
+
+<main class="board">
+
+<section class="sec" id="teza">
+  <div class="sec-head">
+    <p class="eyebrow">Teza</p>
+    <h2 class="display h2">FLOW e o linie.</h2>
+    <p>Pe hartă, punctele sunt date simulate. Tot ce e linie e FLOW: curentul din primul ecran, traseul pe alei, firul poveștii, valurile din subsol. Un singur element de semnătură; restul stă liniștit, ca harta și starea zonelor să se citească dintr-o privire.</p>
+  </div>
+  <div class="grid2">
+    <div class="card"><svg class="spec" id="specDots" viewBox="0 0 400 170" aria-hidden="true"></svg><h4>Puncte = date (SIMULAT)</h4><p class="muted">Doar pe hartă. Rotunde, cu contur alb, în hexagoane colorate după starea zonei. Așa sunt azi în aplicație și așa rămân.</p></div>
+    <div class="card"><svg class="spec" id="specLines" viewBox="0 0 400 170" aria-hidden="true"></svg><h4>Linii = FLOW</h4><p class="muted">Liniile decorative nu stau niciodată pe hartă și nu folosesc culorile de stare. Pe hartă, singura linie e traseul. Toate sunt în albastrul FLOW.</p></div>
+  </div>
+  <div class="grid3">
+    <div class="card"><h4>Unde se bate brieful cu regulile</h4><p class="muted">Brieful cere „particule = mulțimea”. Regula proiectului spune că mișcarea decorativă nu are voie să arate ca date despre aglomerație. Am ales liniile: o dâră de lumină nu poate fi luată drept un om numărat. Liniile spun „curgere”, nu „oameni”; nicio linie din decor nu înseamnă o persoană.</p></div>
+    <div class="card"><h4>Aș fi făcut la fel pentru alt produs?</h4><p class="muted">Negru cu un singur accent e un look des întâlnit; aici negrul și rozul sunt ale NIBIRU. Ce e doar al FLOW: gramatica puncte/linii, scoasă din regula de mai sus; rețeaua reală de alei în locul unei grile oarecare; spațierea literelor ca densitate (strâns = înghesuit, larg = liber).</p></div>
+    <div class="card"><h4>Ce am scos</h4><ul class="dots"><li>Sticla mată și blurul.</li><li>Rândurile care defilează (marquee): text greu de citit în mers.</li><li>Particulele-punct care urmăresc cursorul.</li><li>Planetele ca decor peste tot: rămân într-un singur loc.</li><li>Fotografiile: nu avem ale noastre; locul lor e ținut liber în Poveste.</li></ul></div>
+  </div>
+</section>
+
+<section class="sec" id="sistem">
+  <div class="sec-head">
+    <p class="eyebrow">Sistemul</p>
+    <h2 class="display h2">O culoare, un singur rol.</h2>
+    <p>Paleta e cea din <code>tokens.css</code>, cu cele patru valori care lipseau. Contrastul e calculat pe negru (#000); pe carduri (#111) scade cu circa 10%.</p>
+    <p class="small muted">Excepție, lăsată ca în aplicație: punctele standurilor de pe hartă sunt azi roz, mov și albastre după categorie (<code>CAT_COLOR</code>), adică în culorile lui „tu”, „oferta” și „FLOW”. E a șasea decizie de la sfârșit.</p>
+  </div>
+  <div class="swatches" id="swatches"></div>
+  <div class="grid2">
+    <div class="card">
+      <h4>Tipografie</h4>
+      <div class="scale">
+        <div><small>Titlu mare<br>64–160 px</small><span class="display" style="font-size:calc(52px*var(--ds))">Mergi pe unde <span class="wide">e liber</span></span></div>
+        <div><small>Titlu · 34 px</small><span class="display" style="font-size:calc(34px*var(--ds))">Ce face FLOW</span></div>
+        <div><small>Subtitlu · 22 px</small><b style="font-size:22px;line-height:1.2">Zona Partenerilor</b></div>
+        <div><small>Corp · 17 px</small><span>Drumul de pe hartă merge pe alei.</span></div>
+        <div><small>Greutăți</small><span>Doar 400 și 700. La 800, pe acest laptop titlul trece pe Arial Black (văzut în browser); pe telefoane n-am verificat.</span></div>
+        <div><small>Notă · 14 px</small><span class="small muted">Descriere și meniu demonstrative.</span></div>
+        <div><small>Etichetă · 12 px</small><span class="eyebrow">Mesaj de la organizator</span></div>
+      </div>
+      <p class="small muted" style="margin-top:14px">Fontul de sistem arată diferit pe fiecare telefon: Arial pe acest laptop (văzut); după lista de fonturi, Helvetica Neue pe iPhone și fontul implicit pe Android (neverificat). Butonul „Titluri” din bara de sus arată genul de font condensat pe care l-aș adăuga, <b>previzualizat cu Bahnschrift, care există doar pe Windows</b>. Corpul rămâne pe fontul sistemului.</p>
+    </div>
+    <div class="card" style="display:flex;flex-direction:column;gap:18px">
+      <div><h4>Butoane și stare</h4>
+        <div class="actions" style="align-items:center"><a class="btn btn-primary" href="#sistem">Vezi harta</a><a class="btn btn-secondary" href="#sistem">Descoperă NIBIRU</a><a class="btn btn-ghost btn-small" href="#sistem">Alt loc</a><i data-sos></i></div>
+        <p class="small muted" style="margin-top:10px">Un singur buton roz pe ecran. Apăsarea: 97% din mărime, 140 ms.</p>
+        <p style="display:flex;gap:16px;flex-wrap:wrap;margin-top:12px"><i data-chip="liber"></i><i data-chip="aglomerat"></i><i data-chip="foarte"></i><span class="sim-badge">SIMULAT</span></p>
+        <p class="small muted" style="margin-top:6px">Starea are mereu formă și cuvânt, nu doar culoare. Culorile de stare nu apar nicăieri ca decor.</p>
+      </div>
+      <div><h4>Mișcare</h4>
+        <div class="ease-demo" id="easeDemo">
+          <div class="track"><i style="--e:var(--ease-out)"></i></div><span>cubic-bezier(.16, 1, .3, 1) · 720 ms · intrări, linia, fișa standului</span>
+          <div class="track"><i style="--e:var(--ease)"></i></div><span>cubic-bezier(.25, 1, .5, 1) · 140–320 ms · apăsări și treceri mici</span>
+          <button class="btn btn-ghost btn-small" id="easeGo" type="button" style="align-self:flex-start">Redă</button>
+        </div>
+        <ul class="dots" style="margin-top:12px"><li>Starea zonelor, alertele, mesajul organizatorului și „Urgență” apar pe loc, fără animație.</li><li>O singură mișcare orchestrată pe ecran; pe hartă, doar traseul.</li><li>Cu „reduce motion”: liniile stau, traseul e desenat complet, titlurile apar direct (butonul „Mișcare” de sus).</li><li>Curentul se oprește când nu e pe ecran.</li></ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="planete">
+  <div class="sec-head">
+    <p class="eyebrow">Al doilea motiv · un singur loc</p>
+    <h2 class="display h2">Descoperă NIBIRU</h2>
+    <p>Planetele din Muzeul Planetelor, cu culorile de pe harta noastră, pe orbite cu viteza reală a legii lui Kepler: cele de aproape trec repede, cele de departe abia se mișcă. Nu sunt decor: fiecare e o categorie de locuri și deschide harta filtrată. Culorile sunt ale planetelor de pe hartă și nu înseamnă nimic. Apar doar aici.</p>
+  </div>
+  <div class="card orrery">
+    <svg id="orr" viewBox="0 0 640 340" aria-hidden="true"></svg>
+    <div><p class="eyebrow" style="margin-bottom:10px">Atinge o categorie</p><div class="cats" id="cats"></div><p class="small muted" style="margin-top:12px">În aplicație: atingerea deschide harta doar cu locurile din categoria aceea.</p></div>
+  </div>
+</section>
+
+<section class="sec" id="ecrane">
+  <div class="sec-head">
+    <p class="eyebrow">Ecranele, la lățimea unui telefon</p>
+    <h2 class="display h2">Patru taburi, o hartă.</h2>
+    <p>„Urgență” e în bara de sus a fiecărui ecran, cu eticheta „cerere de ajutor”. Harta e peste tot cea reală, cu „SIMULARE” și cu mențiunea OpenStreetMap.</p>
+  </div>
+  <div class="screens">
+
+    <figure>
+      <figcaption><b>Acasă · primul ecran</b>Curentul e viu și aici. Jos, fâșia „acum”: zona ta și starea ei, ca pagina de prezentare să nu ascundă ce se întâmplă.</figcaption>
+      <div class="phone" data-tab="acasa" data-bar="over">
+        <div class="scr">
+          <canvas class="flowcv" id="phoneFlow" aria-hidden="true"></canvas>
+          <div class="scrim" aria-hidden="true"></div>
+          <div class="home-copy">
+            <p class="eyebrow">Joi, 15 iulie 2027 · NIBIRU</p>
+            <h3 class="display h-phone">Mergi<br>pe unde<br><span class="wide">e liber.</span></h3>
+            <p class="sub">FLOW îți arată cât de plină e fiecare zonă și drumul pe alei spre una mai liniștită.</p>
+            <div class="stack"><a class="btn btn-primary" href="#ecrane">Vezi harta</a><a class="btn btn-secondary" href="#ecrane">Descoperă NIBIRU</a></div>
+            <p class="nowstrip"><span>Ești la <b>Center Stage</b> · 21:30</span><i data-chip="liber"></i><span class="sim-badge">SIMULAT</span></p>
+          </div>
+        </div>
+      </div>
+    </figure>
+
+    <figure>
+      <figcaption><b>„Vezi harta” · vibe-ul</b>Azi e un ecran care blochează tot. Devine o fișă peste hartă, cu o singură atingere; se schimbă oricând din Info.</figcaption>
+      <div class="phone" data-tab="harta" data-bar="over">
+        <div class="scr scr-map">
+          <div class="mapx" id="mapF"></div>
+          <div class="dim" aria-hidden="true"></div>
+          <div class="sheet">
+            <span class="grab"></span>
+            <h4>Ce vibe cauți în seara asta?</h4>
+            <div class="stack">
+              <div class="vibe sel"><strong>Pop &amp; Latino</strong><span>Concerte, refrene, dans</span></div>
+              <div class="vibe"><strong>Petrecere</strong><span>Muzică live la masă, manele</span></div>
+              <div class="vibe"><strong>Relax</strong><span>Ritm lent, familie</span></div>
+              <div class="vibe"><strong>Adrenalină</strong><span>Atracții și senzații tari</span></div>
+            </div>
+            <p class="small muted">Alternativele pe care le primești țin cont de el.</p>
+          </div>
+        </div>
+      </div>
+    </figure>
+
+    <figure>
+      <figcaption><b>Hartă · stand → drum → ofertă</b>Atingi un loc: fișa urcă la jumătate, drumul e deja pe hartă. Apasă „Revendică oferta”: codul apare în aceeași fișă.</figcaption>
+      <div class="phone" data-tab="harta" data-bar="over" data-badge="1">
+        <div class="scr scr-map">
+          <div class="mapx" id="mapB"></div>
+          <div class="fchips" aria-hidden="true"><span class="fchip on">Toate</span><span class="fchip">Mâncare</span><span class="fchip">Baruri</span><span class="fchip">Scene</span><span class="fchip fchip-offer">Cu ofertă</span></div>
+          <div class="sheet" aria-live="polite">
+            <span class="grab"></span>
+            <div id="shOffer" class="stack">
+              <span class="eyebrow offer-eb">Ofertă · sponsor demo</span>
+              <h4>ZEST Bar</h4>
+              <p class="meta">Zona Partenerilor <i data-chip="liber"></i> · <b style="color:var(--flow)">3 min pe alei</b></p>
+              <p class="offer">−20% la orice băutură</p>
+              <p class="small muted">Oferta e activă cât timp zona standului rămâne liberă.</p>
+              <div class="actions"><button class="btn btn-primary" id="claim" type="button" style="flex:1">Revendică oferta</button><button class="btn btn-secondary" type="button">Închide</button></div>
+            </div>
+            <div id="shCode" class="stack" hidden>
+              <span class="eyebrow offer-eb">ZEST Bar · −20% la orice băutură</span>
+              <div class="qr">cod QR<br>demonstrativ</div>
+              <p class="code">ZEST-DEMO</p>
+              <p class="small muted" style="text-align:center">Cod demonstrativ. Arată-l la stand. 3 min pe alei.</p>
+              <div class="actions"><button class="btn btn-primary" type="button" style="flex:1">Am ajuns</button><button class="btn btn-secondary" id="unclaim" type="button">Înapoi</button></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </figure>
+
+    <figure>
+      <figcaption><b>Mesajul aprobat, oriunde ai fi</b>Aici ești pe Acasă, mai jos de primul ecran. Mesajul apare sus pe loc, fără animație, și nu acoperă „Urgență”.</figcaption>
+      <div class="phone" data-tab="acasa">
+        <div class="scr scr-pad">
+          <section class="msg" role="status">
+            <span class="eyebrow">Mesaj de la organizator · 21:45</span>
+            <p>Center Stage se aglomerează înainte de Irina Rimes (22:00). Dacă vrei mai mult spațiu, ai alternative libere la câteva minute de mers.</p>
+            <div class="actions"><a class="btn btn-primary" href="#ecrane" style="flex:1">Vezi alternativa</a><a class="btn btn-secondary" href="#ecrane">Mai târziu</a></div>
+          </section>
+          <h3 class="display h-sec" style="margin-top:8px">Ce face FLOW</h3>
+          <div class="xgrid">
+            <div class="xcard"><svg viewBox="0 0 44 44"><path d="M22 4l15.6 9v18L22 40 6.4 31V13z"/><path d="M22 14l8.7 5v10L22 34l-8.7-5V19z"/></svg>Harta, cu starea zonelor<small>SIMULAT</small></div>
+            <div class="xcard"><svg viewBox="0 0 44 44"><path d="M6 36c8 0 6-12 14-12s6-14 18-14"/><circle cx="38" cy="10" r="3"/></svg>Standuri, meniuri și drumul pe alei</div>
+            <div class="xcard"><svg viewBox="0 0 44 44"><path d="M6 20L22 6h14v14L22 38z"/><circle cx="29" cy="15" r="2.5"/></svg>Oferte în zonele liniștite</div>
+            <div class="xcard"><svg viewBox="0 0 44 44"><path d="M6 8c10 4 14 12 16 28"/><path d="M38 8c-10 4-14 12-16 28"/><circle cx="22" cy="36" r="3"/></svg>Ne întâlnim?</div>
+          </div>
+        </div>
+      </div>
+    </figure>
+
+    <figure>
+      <figcaption><b>Info și siguranță</b>„Urgență” e sus, explicată: o cerere de ajutor către operator, nu „Mod urgență”. Apoi punctele de ajutor, programul, porțile.</figcaption>
+      <div class="phone" data-tab="info">
+        <div class="scr scr-pad">
+          <section class="sos-card">
+            <h4>Urgență</h4>
+            <p><b>Cerere de ajutor către operator.</b> Trimite zona în care ești (simulată în prototip, nu poziția telefonului) și îți arată drumul spre cel mai apropiat punct de ajutor. Nu ajunge la alți participanți.</p>
+            <a class="btn btn-danger" href="#ecrane">Cere ajutor</a>
+            <p class="small">Pentru o urgență gravă sună la 112.</p>
+          </section>
+          <div class="mapx" id="mapD" style="height:150px;flex:none"></div>
+          <ul class="rows">
+            <li><b>Help Desk</b><span>2 min pe alei</span></li>
+            <li><b>Punct medical</b><span>4 min pe alei</span></li>
+            <li><b>Cort medical</b><span>7 min pe alei</span></li>
+          </ul>
+          <p class="nowstrip"><span>Vibe: <b>Pop &amp; Latino</b></span><a class="btn btn-ghost btn-small" href="#ecrane" style="margin-left:auto">Schimbă</a></p>
+          <span class="eyebrow">Programul de azi</span>
+          <ul class="rows">
+            <li><span>Irina Rimes · Center Stage</span><span>22:00</span></li>
+            <li><span>Iuly Neamțu · Berăria</span><span>22:00</span></li>
+          </ul>
+          <div class="ph"><b>Porți și contact</b>De completat cu organizatorii: orarul porților, regulile de acces, telefonul de contact.</div>
+        </div>
+      </div>
+    </figure>
+
+    <figure>
+      <figcaption><b>Povestea FLOW</b>Linia devine firul poveștii. Textul și pozele sunt locuri libere pentru echipă; cifrele sunt ale modelului, cu tot cu cele slabe.</figcaption>
+      <div class="phone" data-tab="info">
+        <div class="scr scr-pad">
+          <h3 class="display h-sec">Povestea FLOW</h3>
+          <div class="spine">
+            <span class="eyebrow node">Capitolul 1 · ideea</span>
+            <div class="ph"><b>De scris de echipă</b>Cum a pornit ideea. Trei sau patru fraze, la persoana întâi.</div>
+            <div class="ph ph-photo">Fotografie de adăugat<br>(echipa, la lucru)</div>
+            <span class="eyebrow node">Capitolul 3 · ce spune modelul</span>
+            <dl class="stats">
+              <div><dd>−58,7%</dd><dt>timp petrecut în zone „Foarte aglomerat”</dt></div>
+              <div><dd>18,6 min</dd><dt>cu cât înainte află operatorul</dt></div>
+              <div><dd>−1,1%</dd><dt>vânzări: FLOW costă puțin</dt></div>
+              <div><dd>+9,1%</dd><dt>vânzări pierdute la coadă: mai slab</dt></div>
+            </dl>
+            <p class="small muted">Rezultate de model, SIMULAT: media pe 5 rulări, seara de festival (S1), față de aceeași seară fără FLOW.</p>
+            <span class="eyebrow node">Capitolul 4 · ce n-a mers</span>
+            <div class="ph"><b>De scris de echipă</b>Propunere: cele trei corecturi ale mecanismului și reparațiile respinse (R3, R4, R6), din jurnalul proiectului.</div>
+          </div>
+        </div>
+      </div>
+    </figure>
+
+  </div>
+</section>
+
+<section class="sec" id="lat">
+  <div class="sec-head">
+    <p class="eyebrow">Ecran lat</p>
+    <h2 class="display h2">Aceeași hartă, cu fișa alături.</h2>
+    <p>Pe laptop, bara de taburi urcă în bara de sus, iar fișa standului stă lângă hartă în loc să o acopere. Aceleași funcții, alt aranjament.</p>
+  </div>
+  <div class="deskwrap">
+    <div class="desk">
+      <nav class="appbar" aria-label="FLOW, ecran lat">
+        <b class="wordmark">FLOW</b>
+        <span class="links"><a href="#lat">Acasă</a><a class="on" href="#lat">Hartă</a><a href="#lat">Oferte</a><a href="#lat">Poveste</a><a href="#lat">Info</a></span>
+        <span class="sim-badge">SIMULAT</span>
+        <i data-sos></i>
+      </nav>
+      <div class="desk-body">
+        <div class="mapx" id="mapW"></div>
+        <aside class="panel">
+          <span class="eyebrow">Food Corner · Sport și parteneri</span>
+          <h4>Eat Here Donuts</h4>
+          <p class="meta"><i data-chip="liber"></i> · <b style="color:var(--flow)">4 min pe alei</b></p>
+          <p>Ceva dulce, de luat din mers.</p>
+          <span class="eyebrow">Meniu</span>
+          <ul class="rows">
+            <li><span>Porție clasică</span><span>22 lei</span></li>
+            <li><span>Porție cu topping</span><span>28 lei</span></li>
+            <li><span>Înghețată</span><span>15 lei</span></li>
+            <li><span>Apă</span><span>8 lei</span></li>
+          </ul>
+          <p class="small muted">Descriere și meniu demonstrative, scrise pentru prototip. Drumul de pe hartă merge pe alei.</p>
+        </aside>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="operator">
+  <div class="sec-head">
+    <p class="eyebrow">Operator și Simulare</p>
+    <h2 class="display h2">Aici, nimic nu se mișcă.</h2>
+    <p>Aceleași culori, raze și butoane, fără mișcare decorativă. „Liber” rămâne gri, ca să iasă în față doar zonele cu probleme. Cifrele de mai jos sunt de exemplu.</p>
+  </div>
+  <div class="grid2 o-spec">
+    <div class="card alert-pending">
+      <span class="eyebrow">Alertă · așteaptă aprobarea ta</span>
+      <p class="alert-summary">Center Stage: peste 85% în ~10 minute.</p>
+      <p>~100 de redirecționat → sugestie trimisă la ~400.</p>
+      <div class="actions"><button class="btn btn-primary" type="button">Aprobă</button><button class="btn btn-secondary" type="button">Respinge</button></div>
+      <p class="small muted">Nimic nu ajunge la participanți înainte de aprobare.</p>
+    </div>
+    <div class="card">
+      <table class="zones">
+        <thead><tr><th>Zonă</th><th>Stare</th><th class="num">Acum</th><th class="num">Oameni/m²</th></tr></thead>
+        <tbody>
+          <tr><td>Center Stage</td><td><i data-chip="foarte"></i></td><td class="num" style="color:var(--foarte);font-weight:800">91%</td><td class="num">0,8 · D</td></tr>
+          <tr><td>NIBIRU Arena</td><td><i data-chip="aglomerat"></i></td><td class="num">74%</td><td class="num">1,2 · E</td></tr>
+          <tr><td>Muzeul Planetelor</td><td><i data-chip="liber"></i></td><td class="num">31%</td><td class="num">0,1 · A</td></tr>
+          <tr><td>Zona Partenerilor</td><td><i data-chip="liber"></i></td><td class="num">38%</td><td class="num">0,3 · A</td></tr>
+        </tbody>
+      </table>
+      <p class="small muted" style="margin-top:10px"><span class="sim-badge">SIMULAT</span> &nbsp;Cifre de exemplu, doar pentru stil.</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="structura">
+  <div class="sec-head">
+    <p class="eyebrow">Structură</p>
+    <h2 class="display h2">Unde stă fiecare pagină.</h2>
+    <p>Toate paginile participantului rămân pe adresa demo-ului live (4000), deci juriul le vede și prin linkul public. HUD-ul (3000) nu primește pagini noi.</p>
+  </div>
+  <div class="card" style="overflow-x:auto">
+    <table class="plain">
+      <thead><tr><th>Adresă</th><th>Pagină</th><th>În bara de taburi</th></tr></thead>
+      <tbody>
+        <tr><td><code>/p</code></td><td>Acasă</td><td>da</td></tr>
+        <tr><td><code>/p/harta</code></td><td>Harta și standurile; fișa standului, drumul, oferta, „Ne întâlnim?”</td><td>da</td></tr>
+        <tr><td><code>/p/oferte</code></td><td>Oferte</td><td>da</td></tr>
+        <tr><td><code>/p/info</code></td><td>Informații și siguranță</td><td>da</td></tr>
+        <tr><td><code>/p/poveste</code></td><td>Povestea FLOW</td><td>nu: se deschide din Acasă și din Info; pe ecran lat e în bara de sus</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="grid2">
+    <div class="card"><h4>Ce se schimbă ca să meargă adresele</h4><ul class="dots">
+      <li><code>src/main.tsx</code>, rândul 11: azi recunoaște doar <code>/p</code>; va recunoaște și <code>/p/…</code>.</li>
+      <li><code>server/index.ts</code>, rândul 97: azi trimite de pe 3000 pe 4000 doar <code>/p</code> și <code>/live</code>; va trimite și <code>/p/…</code>. Regula „fiecare adresă cu paginile ei” rămâne aceeași.</li>
+      <li>Regula nu are test automat. Adaug unul mic sau o verific cerere cu cerere, pe ambele porturi.</li>
+      <li>Fără bibliotecă de rutare: câteva zeci de linii peste History API.</li>
+      <li>Dacă nu vreți serverul atins: <code>/p#harta</code>, fără nicio schimbare acolo.</li>
+    </ul></div>
+    <div class="card"><h4>Pregătit pentru Supabase și plăți, fără să le construim</h4><ul class="dots">
+      <li>Un singur loc vorbește cu serverul (azi <code>src/api.ts</code> și <code>useFlowState</code>). Ecranele primesc aceeași formă de date, de oriunde ar veni mâine.</li>
+      <li>Regulile FLOW rămân în <code>shared/</code>, neatinse.</li>
+      <li>Plăți: nimic în demo. Un ecran de plată fals ar putea trece drept funcție reală în fața juriului.</li>
+      <li>Fără Tailwind și fără Framer Motion: proiectul are deja tokens și CSS; mișcarea e CSS plus un modul mic de canvas.</li>
+      <li>Telefonul din HUD are derularea lui: animațiile pe derulare trăiesc doar pe <code>/p</code>.</li>
+    </ul></div>
+  </div>
+</section>
+
+<section class="sec" id="intrebari">
+  <div class="sec-head">
+    <p class="eyebrow">Înainte de Etapa 2</p>
+    <h2 class="display h2">Șase decizii.</h2>
+    <p>Fiecare schimbă ce construiesc. Recomandarea mea e scrisă cu albastru.</p>
+  </div>
+  <ol class="q">
+    <li class="card"><b>Ce deschide <code>/p</code>?</b><span>O pagină de prezentare ca prim ecran e bună pentru juriu și proastă pentru cineva aflat în mulțime. <em>Acasă la prima deschidere, apoi ultimul tab folosit; telefonul de probă din pagina operatorului pornește direct pe Hartă.</em></span></li>
+    <li class="card"><b>Font de sistem sau unul adăugat?</b><span>Cu fontul sistemului, titlul arată altfel pe fiecare telefon. <em>Un font condensat cu licență deschisă (OFL), doar pentru titluri, un fișier ținut în proiect.</em> Are nevoie de acordul vostru, pentru că se descarcă.</span></li>
+    <li class="card"><b>Unde stă Povestea?</b><span><em>La <code>/p/poveste</code>, pe 4000, fără tab propriu.</em> Varianta fără atins serverul: <code>/p#poveste</code>.</span></li>
+    <li class="card"><b>Arătăm un ecran de plată?</b><span>FLOW nu are plăți. <em>Nu, în demo; păstrăm doar despărțirea din cod.</em></span></li>
+    <li class="card"><b>Telefonul din HUD primește Acasă?</b><span>El arată ce vede o persoană la o anumită oră din ziua simulată. <em>Primește sistemul de design și fișa nouă a hărții, fără Acasă și fără Poveste.</em></span></li>
+    <li class="card"><b>Punctele standurilor își schimbă culoarea?</b><span>Azi sunt roz, mov și albastre după categorie, aceleași culori care aici înseamnă „tu”, „oferta” și „FLOW”. <em>Devin albe; categoria se vede în filtre și în fișa standului.</em> Schimbă harta pe care ați confirmat-o, deci e decizia voastră.</span></li>
+  </ol>
+</section>
+
+</main>
+
+<!-- ═══ Subsolul paginii Acasă ═══ -->
+<footer class="sea" aria-label="Subsolul paginii Acasă">
+  <svg id="sea" viewBox="0 0 1600 130" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
+  <div class="sea-row">
+    <i data-sos></i>
+    <span class="sim-badge">SIMULAT</span>
+    <span>Aglomerația e simulată. Descrierile și meniurile sunt demonstrative.</span>
+    <span>Date hartă © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, ODbL</span>
+  </div>
+</footer>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><g id="base"></g><g id="hexes"></g></defs></svg>
+
+<script>const GEO = {"box":{"x1":700,"y1":150,"x2":1930,"y2":1215},"view":{"x1":740,"y1":170,"x2":1890,"y2":1060},"mpu":0.503,"outline":[[1779,248],[1873,253],[1873,299],[1779,295],[1778,400],[1870,402],[1871,465],[1780,465],[1774,908],[1773,965],[1772,996],[1877,998],[1877,1031],[1876,1065],[1741,1060],[1741,1021],[1699,1017],[1698,958],[1673,958],[1555,958],[1555,741],[1493,741],[1494,766],[1466,766],[1466,956],[1372,956],[1376,1195],[1259,1193],[1254,956],[1214,956],[1212,1192],[1167,1193],[1168,955],[1125,955],[1127,1192],[1042,1188],[1040,954],[870,953],[870,1012],[830,1011],[827,1193],[747,1190],[755,936],[758,834],[773,304],[774,246],[774,239],[774,231],[774,212],[1173,211],[1176,277],[1671,276],[1671,183],[1730,185],[1777,187],[1779,248]],"alleys":[[[1884,1031],[1877,1031],[1779,1028],[1730,993],[1726,954]],[[1719,911],[1710,864],[1698,738],[1692,648],[1687,599],[1685,571],[1680,535],[1673,504],[1660,471],[1646,449],[1633,433],[1618,418],[1602,404],[1578,392],[1551,382],[1518,374],[1478,368],[1440,380],[1368,409],[1341,424],[1316,444],[1294,465]],[[1595,734],[1614,726],[1640,712],[1661,692],[1679,668],[1692,648],[1705,628],[1720,585],[1725,549],[1733,516],[1742,497],[1759,442],[1759,431],[1757,412],[1755,400],[1751,388],[1746,376],[1737,363],[1728,354],[1717,344],[1703,335],[1695,330],[1686,327],[1676,324],[1662,322],[1648,322],[1634,323],[1613,327],[1600,330],[1573,336],[1540,347],[1478,368]],[[1602,404],[1676,324]],[[1759,431],[1680,432],[1633,433]],[[1680,535],[1728,507]],[[1733,516],[1728,507],[1707,471],[1680,432]],[[1207,353],[1239,369],[1288,367],[1413,364]],[[1698,738],[1595,734],[1308,733]],[[1296,524],[1223,490],[1006,383]],[[1018,361],[1006,383],[987,418],[979,437],[973,458],[968,486],[966,521],[966,538],[968,556],[972,578],[977,600],[983,618],[991,636],[1000,656],[1010,676],[1019,687],[1034,707],[1055,727],[1090,755],[1118,772],[1142,784],[1170,795],[1208,804],[1237,808],[1312,811]],[[1284,283],[1284,290],[1287,345],[1288,367],[1294,465],[1296,524],[1297,547],[1308,733],[1312,811],[1318,921],[1313,1068],[1323,1206]],[[1237,808],[1226,578],[1227,557],[1229,542],[1229,523],[1227,507],[1223,490]],[[1297,547],[1279,540],[1258,541],[1238,547],[1227,557],[1166,608],[1139,628],[1113,644],[1083,661],[1056,673],[1019,687]],[[1223,490],[987,486],[968,486],[950,486],[844,485]],[[1382,346],[1540,347]],[[1287,345],[1223,346],[1207,353],[1049,354],[1018,361],[1011,355],[994,335],[975,308],[950,284],[916,270],[774,246],[758,246],[719,238]],[[1288,367],[1373,340],[1382,346],[1413,364],[1440,380]]],"plazas":[[[1705,942],[1708,946],[1711,949],[1714,951],[1718,953],[1722,954],[1726,954],[1730,953],[1734,952],[1738,950],[1741,948],[1743,945],[1745,941],[1746,937],[1747,933],[1746,929],[1745,925],[1743,922],[1741,918],[1738,915],[1734,913],[1731,911],[1727,910],[1723,910],[1719,911],[1715,912],[1711,914],[1708,916],[1706,919],[1704,923],[1703,927],[1702,931],[1702,935],[1704,939],[1705,942]]],"lawns":[[[1555,741],[1597,741],[1615,743],[1626,746],[1636,751],[1646,760],[1656,772],[1662,788],[1681,886],[1680,890],[1676,894],[1671,894],[1673,958],[1555,958],[1555,741]],[[1274,478],[1278,472],[1281,464],[1283,453],[1283,435],[1281,375],[1053,375],[1049,376],[1044,378],[1042,380],[1041,384],[1042,387],[1044,390],[1229,481],[1239,485],[1249,487],[1257,486],[1263,484],[1269,482],[1274,478]],[[1254,956],[1372,956],[1376,1195],[1259,1193],[1254,956]],[[1692,520],[1691,495],[1707,482],[1720,504],[1692,520]],[[1271,527],[1245,512],[1244,518],[1246,523],[1248,528],[1253,531],[1258,532],[1263,531],[1267,530],[1271,527]],[[999,634],[991,616],[985,598],[980,577],[976,556],[975,538],[975,521],[976,505],[980,502],[983,500],[986,497],[987,493],[988,491],[1179,494],[1184,495],[1191,498],[1198,502],[1202,507],[1206,512],[1209,516],[1211,521],[1213,526],[1214,532],[1214,538],[1212,545],[1210,550],[1206,558],[1199,566],[1185,581],[1161,602],[1135,621],[1109,638],[1079,653],[1052,666],[1047,668],[1041,668],[1036,668],[1034,665],[1030,662],[1027,660],[1023,658],[1019,656],[1015,656],[1011,655],[1008,655],[999,634]],[[987,481],[986,477],[983,474],[980,471],[981,461],[987,440],[995,422],[1004,405],[1007,401],[1010,400],[1014,400],[1017,401],[1178,479],[1179,480],[1179,482],[1179,484],[1177,484],[987,481]],[[1299,428],[1296,379],[1297,377],[1299,376],[1380,376],[1382,377],[1383,378],[1384,379],[1383,381],[1349,399],[1323,416],[1312,425],[1305,430],[1303,431],[1301,431],[1299,429],[1299,428]],[[1127,1192],[1042,1188],[1040,954],[1125,955],[1127,1192]],[[1678,726],[1673,698],[1636,726],[1678,726]],[[1773,965],[1739,850],[1730,804],[1721,761],[1717,709],[1719,659],[1724,614],[1727,583],[1734,552],[1744,516],[1760,464],[1780,465],[1774,908],[1773,965]],[[1326,921],[1315,740],[1406,741],[1406,922],[1326,921]],[[1421,361],[1410,355],[1447,353],[1421,361]],[[1259,800],[1253,797],[1247,791],[1244,784],[1244,777],[1234,581],[1236,570],[1239,561],[1244,556],[1249,553],[1255,551],[1260,550],[1266,551],[1271,552],[1276,554],[1280,557],[1284,560],[1286,563],[1288,567],[1290,572],[1291,580],[1303,785],[1302,794],[1296,800],[1290,802],[1259,800]],[[1315,726],[1302,502],[1500,499],[1499,488],[1304,491],[1304,483],[1315,470],[1334,452],[1350,440],[1363,432],[1384,423],[1402,416],[1434,410],[1466,405],[1490,407],[1522,415],[1556,427],[1580,441],[1607,462],[1626,485],[1641,506],[1659,534],[1669,559],[1674,587],[1676,619],[1673,642],[1665,664],[1654,682],[1637,699],[1617,714],[1596,723],[1574,726],[1315,726]],[[1279,333],[1278,301],[1268,290],[1097,292],[1087,285],[1087,237],[1071,223],[780,221],[774,231],[774,239],[783,225],[867,225],[907,231],[918,234],[933,240],[947,247],[959,256],[976,271],[986,283],[996,300],[1005,316],[1012,324],[1020,330],[1037,331],[1279,333]],[[1680,427],[1671,416],[1660,406],[1645,393],[1635,385],[1633,383],[1633,382],[1633,379],[1634,377],[1674,335],[1676,333],[1679,332],[1682,333],[1691,337],[1699,341],[1712,350],[1723,359],[1731,368],[1740,380],[1744,390],[1748,401],[1750,414],[1751,424],[1750,425],[1749,426],[1746,427],[1680,427]],[[1383,352],[1373,346],[1348,353],[1383,352]],[[1736,494],[1752,439],[1749,437],[1694,437],[1693,437],[1692,438],[1692,440],[1693,442],[1712,468],[1724,491],[1728,495],[1730,497],[1733,497],[1735,496],[1736,494]],[[1696,592],[1693,534],[1721,518],[1713,586],[1696,592]],[[950,491],[952,495],[954,498],[957,501],[959,502],[958,520],[958,538],[960,557],[964,579],[970,602],[976,620],[983,639],[993,660],[989,663],[987,666],[984,669],[982,672],[981,676],[980,679],[979,683],[979,687],[980,691],[981,695],[983,699],[985,703],[987,706],[990,709],[993,712],[996,714],[1000,716],[1004,717],[1008,718],[1012,718],[1016,718],[1020,718],[1024,717],[1027,715],[1031,717],[1035,720],[1049,733],[1085,762],[1114,779],[1139,792],[1168,802],[1207,812],[1237,816],[1292,818],[1297,820],[1301,822],[1303,825],[1305,830],[1306,834],[1307,853],[1158,854],[1158,841],[758,834],[773,304],[891,305],[915,305],[933,307],[948,313],[963,327],[973,342],[982,362],[989,374],[997,383],[980,414],[971,434],[965,457],[963,468],[961,468],[957,470],[954,473],[952,476],[950,479],[950,482],[844,480],[844,485],[844,489],[950,491]],[[1731,939],[1733,936],[1734,932],[1732,928],[1730,925],[1726,923],[1722,923],[1718,925],[1716,929],[1715,933],[1717,936],[1719,939],[1723,941],[1727,941],[1731,939]],[[1619,373],[1620,373],[1622,373],[1623,373],[1624,372],[1658,335],[1658,333],[1658,330],[1656,329],[1653,328],[1635,330],[1617,334],[1602,337],[1576,343],[1574,345],[1573,347],[1574,349],[1576,351],[1586,356],[1599,362],[1610,368],[1617,373],[1619,373]],[[1238,363],[1225,357],[1264,357],[1238,363]],[[1779,422],[1778,400],[1779,295],[1300,290],[1292,301],[1293,334],[1547,336],[1598,323],[1612,320],[1632,316],[1647,314],[1662,315],[1679,317],[1689,320],[1698,324],[1707,329],[1722,339],[1734,350],[1742,359],[1752,373],[1758,386],[1762,399],[1765,412],[1765,421],[1779,422]],[[1214,956],[1168,955],[1167,1193],[1212,1192],[1214,956]],[[1222,793],[1226,787],[1227,781],[1227,774],[1218,603],[1217,597],[1215,592],[1211,590],[1207,589],[1201,591],[1195,594],[1171,614],[1144,634],[1117,651],[1087,667],[1059,680],[1049,685],[1046,687],[1044,690],[1042,694],[1042,698],[1043,702],[1047,708],[1060,722],[1095,748],[1123,765],[1145,777],[1173,787],[1209,796],[1216,796],[1222,793]],[[1493,741],[1494,766],[1466,766],[1465,741],[1493,741]]],"fac":[{"n":"Nibiru Arena","k":"arena","at":[1304,810],"poly":[[1140,903],[1462,930],[1469,716],[1147,689]]},{"n":"Scena 02","k":"scena","at":[1360,882],"poly":[[1295,901],[1424,910],[1425,862],[1296,853]]},{"n":"Ultra VIP","k":"vip","at":[1253,820],"poly":[[1280,841],[1266,791],[1227,799],[1241,850]]},{"n":"Center Stage","k":"scena","at":[1675,340],"poly":[[1625,327],[1698,387],[1726,353],[1653,294]]},{"n":"Beer Garden","k":"berarie","at":[897,373],"poly":[[806,326],[865,465],[988,419],[929,280]]},{"n":"Scena 01","k":"scena","at":[900,423],"poly":[[889,432],[913,430],[911,415],[887,417]]},{"n":"Backstage 01","k":"backstage","at":[891,431],"poly":[[885,433],[897,435],[897,428],[886,427]]},{"n":"Backstage 02","k":"backstage","at":[902,431],"poly":[[896,434],[907,435],[908,428],[896,427]]},{"n":"Backstage 03","k":"backstage","at":[913,431],"poly":[[907,434],[918,435],[919,428],[907,427]]},{"n":"Hype Play","k":"hype","at":[1595,820],"poly":[[1697,907],[1618,694],[1493,734],[1573,946]]},{"n":"LIDL","k":"lidl","at":[1776,430],"poly":[[1726,454],[1811,476],[1826,407],[1741,385]]},{"n":"The Fool","k":"teatru","at":[1508,658],"poly":[[1474,674],[1536,685],[1541,641],[1480,630]]},{"n":"Nibiru Space Theater","k":"teatru","at":[1512,596],"poly":[[1528,634],[1521,557],[1496,558],[1503,635]]},{"n":"Mina Square","k":"piateta","at":[1483,594],"poly":[[1496,638],[1496,552],[1471,551],[1471,636]]},{"n":"Ferris Wheel","k":"roata","at":[1016,449],"poly":[[988,463],[1038,473],[1044,436],[994,425]]},{"n":"Parc de distracții","k":"parc","at":[1000,238],"poly":[[972,250],[1027,256],[1029,226],[974,220]]},{"n":"Energy Games Roller Rink","k":"sport","at":[885,498],"poly":[[839,521],[920,539],[932,476],[851,457]]},{"n":"Basketball Court","k":"sport","at":[1186,420],"poly":[[1157,433],[1213,440],[1215,406],[1160,399]]},{"n":"Cort Medical","k":"medical","at":[797,481],"poly":[[857,519],[823,419],[737,443],[770,543]]},{"n":"Medical","k":"medical","at":[1717,825],"poly":[[1721,830],[1718,819],[1712,820],[1715,831]]},{"n":"WC 1","k":"wc","at":[816,359],"poly":[[836,386],[831,330],[796,332],[801,387]]},{"n":"WC 2","k":"wc","at":[1512,313],"poly":[[1483,327],[1539,334],[1542,300],[1485,293]]},{"n":"Help Desk","k":"info","at":[1712,520],"poly":[[1716,525],[1714,514],[1708,514],[1710,526]]},{"n":"Poarta Acces 1","k":"poarta","at":[964,291],"poly":[[954,313],[982,273],[974,268],[946,308]]},{"n":"Poarta Acces 2","k":"poarta","at":[1683,864],"poly":[[1658,879],[1713,869],[1707,849],[1653,860]]},{"n":"Top-up 01","k":"topup","at":[925,228],"poly":[[919,230],[931,231],[931,226],[919,225]]},{"n":"Top-up 02","k":"topup","at":[940,229],"poly":[[934,230],[946,232],[946,227],[934,225]]},{"n":"Top-up 03","k":"topup","at":[954,229],"poly":[[947,231],[960,232],[960,226],[948,225]]},{"n":"Top-up 04","k":"topup","at":[968,229],"poly":[[962,231],[974,232],[974,227],[963,225]]},{"n":"Top-up 05","k":"topup","at":[1497,333],"poly":[[1492,335],[1503,336],[1503,331],[1492,330]]},{"n":"Top-up 06","k":"topup","at":[1511,333],"poly":[[1505,335],[1517,337],[1517,331],[1505,330]]},{"n":"Top-up 07","k":"topup","at":[1525,333],"poly":[[1520,336],[1531,337],[1531,331],[1520,330]]},{"n":"Top-up 08","k":"topup","at":[1149,470],"poly":[[1144,473],[1155,474],[1155,468],[1144,467]]},{"n":"Top-up 09","k":"topup","at":[1540,333],"poly":[[1534,335],[1545,337],[1546,331],[1534,330]]},{"n":"Top-up 10","k":"topup","at":[1716,499],"poly":[[1718,505],[1721,494],[1715,493],[1712,504]]},{"n":"Top-up 11","k":"topup","at":[1262,679],"poly":[[1267,685],[1264,673],[1258,674],[1260,686]]},{"n":"Top-up 12","k":"topup","at":[1263,694],"poly":[[1267,700],[1265,688],[1259,688],[1261,700]]},{"n":"Top-up 13","k":"topup","at":[1686,714],"poly":[[1689,720],[1688,709],[1682,709],[1683,720]]},{"n":"Top-up 14","k":"topup","at":[1687,728],"poly":[[1690,733],[1689,722],[1683,723],[1684,734]]},{"n":"Top-up 15","k":"topup","at":[1691,760],"poly":[[1696,765],[1692,754],[1687,755],[1691,767]]},{"n":"Top-up 16","k":"topup","at":[1696,772],"poly":[[1700,778],[1697,766],[1692,767],[1694,779]]}],"ent":[{"n":"General Access Faleza","at":[1877,1031]},{"n":"General Access Parcare","at":[774,246]}],"zones":[{"id":"arena","name":"NIBIRU Arena","short":"Arena","x":1345,"y":860,"r":95},{"id":"beraria","name":"Berăria NIBIRU","short":"Berăria","x":925,"y":385,"r":62},{"id":"center","name":"Center Stage","short":"Center Stage","x":1690,"y":345,"r":78},{"id":"parc","name":"Parcul de distracții","short":"Parc distracții","x":1075,"y":282,"r":66},{"id":"planete","name":"Muzeul Planetelor","short":"Muzeul Planetelor","x":1085,"y":640,"r":115},{"id":"partners","name":"Zona Partenerilor","short":"Parteneri","x":1118,"y":432,"r":52},{"id":"gate","name":"Acces rapid","short":"Acces","x":1762,"y":930,"r":34}],"help":[{"n":"Cort medical","at":[797,481]},{"n":"Punct medical","at":[1717,825]},{"n":"Help Desk","at":[1712,520]}],"venues":[[1346,844,"scena"],[1671,356,"scena"],[923,381,"scena"],[1532,678,"experienta"],[1582,733,"experienta"],[1078,288,"experienta"],[1166,703,"experienta"],[1047,465,"experienta"],[1495,561,"experienta"],[1233,608,"experienta"],[1581,545,"experienta"],[1030,574,"experienta"],[1615,565,"experienta"],[1452,507,"experienta"],[1204,429,"sport"],[1257,432,"sport"],[910,529,"sport"],[1377,471,"music"],[1171,322,"music"],[1094,526,"music"],[1459,589,"music"],[1108,394,"food"],[1122,394,"food"],[1136,388,"food"],[1225,318,"food"],[1247,318,"food"],[1274,318,"food"],[1326,318,"food"],[1351,318,"food"],[1376,318,"food"],[1401,318,"food"],[1434,318,"food"],[1462,318,"food"],[1488,318,"food"],[1242,392,"food"],[1317,382,"food"],[1349,390,"food"],[1254,465,"food"],[1389,442,"food"],[1407,436,"food"],[1426,450,"food"],[1458,446,"food"],[1504,427,"food"],[1517,436,"food"],[1539,441,"food"],[1542,461,"food"],[1561,465,"food"],[1580,503,"food"],[1592,513,"food"],[1561,529,"food"],[1576,526,"food"],[1605,526,"food"],[1582,569,"food"],[1582,582,"food"],[1593,560,"food"],[1609,579,"food"],[1597,610,"food"],[1565,615,"food"],[1547,624,"food"],[1552,638,"food"],[1071,323,"food"],[1324,514,"food"],[1331,527,"food"],[1346,519,"food"],[1416,520,"food"],[1432,520,"food"],[1444,520,"food"],[1458,525,"food"],[907,324,"food"],[1366,444,"cafe"],[1561,543,"cafe"],[1462,467,"cafe"],[1186,395,"cafe"],[1479,436,"cafe"],[1314,409,"cafe"],[1347,503,"cafe"],[1367,461,"cafe"],[1111,288,"cafe"],[1150,309,"cafe"],[1190,322,"cafe"],[873,384,"cafe"],[957,384,"cafe"],[1204,401,"cafe"],[1174,514,"cafe"],[1244,557,"cafe"],[1568,364,"cafe"],[1665,458,"cafe"],[1541,497,"cafe"],[1707,569,"cafe"],[1228,676,"cafe"],[1265,743,"cafe"],[1262,835,"cafe"],[1482,652,"cafe"],[1610,595,"cafe"],[1583,644,"cafe"],[1680,671,"cafe"],[1432,828,"cafe"],[1267,396,"fashion"],[1220,467,"fashion"],[1498,449,"fashion"],[1614,616,"fashion"],[1704,631,"fashion"],[1318,499,"fashion"],[1333,499,"fashion"],[1359,499,"fashion"],[1369,499,"fashion"],[1379,499,"fashion"],[1390,499,"fashion"],[1401,506,"fashion"],[1408,495,"fashion"],[1414,506,"fashion"],[1422,495,"fashion"],[1432,494,"fashion"],[1438,506,"fashion"],[1466,504,"fashion"],[1478,504,"fashion"],[1477,467,"fashion"],[1438,469,"fashion"],[1425,469,"fashion"],[1413,469,"fashion"],[1401,464,"fashion"],[1390,469,"fashion"],[1385,480,"fashion"],[1449,469,"fashion"],[1161,396,"partener"],[1223,397,"partener"],[1704,545,"partener"],[1118,501,"partener"],[1740,438,"partener"],[961,509,"partener"],[1252,785,"partener"],[1039,521,"partener"],[1045,414,"partener"],[1035,436,"partener"],[1063,431,"partener"],[1098,446,"partener"],[1083,465,"partener"],[1122,469,"partener"],[1149,473,"partener"],[1129,412,"partener"],[1155,426,"partener"],[1256,592,"partener"],[1264,616,"partener"],[1078,404,"partener"],[1483,620,"partener"],[1523,460,"partener"]],"routes":{"centerPlanete":{"pts":[[1690,345],[1697,332],[1695,330],[1686,327],[1676,324],[1602,404],[1582,422],[1542,462],[1502,462],[1462,501],[1423,501],[1383,541],[1343,541],[1297,547],[1279,540],[1258,541],[1238,547],[1227,557],[1166,608],[1139,628],[1113,644],[1083,661],[1075,644],[1085,640]],"min":6},"planetePartners":{"pts":[[1085,640],[1075,644],[1083,661],[1113,644],[1139,628],[1166,608],[1227,557],[1229,542],[1229,523],[1227,507],[1223,490],[1116,437],[1118,432]],"min":3},"centerParc":{"pts":[[1690,345],[1697,332],[1695,330],[1686,327],[1676,324],[1662,322],[1648,322],[1634,323],[1613,327],[1600,330],[1573,336],[1540,347],[1382,346],[1373,340],[1288,367],[1287,345],[1223,346],[1224,303],[1184,303],[1144,303],[1105,303],[1080,278],[1075,282]],"min":5},"centerBeraria":{"pts":[[1690,345],[1697,332],[1695,330],[1686,327],[1676,324],[1662,322],[1648,322],[1634,323],[1613,327],[1600,330],[1573,336],[1540,347],[1382,346],[1373,340],[1288,367],[1239,369],[1207,353],[1049,354],[1018,361],[1011,355],[994,335],[975,308],[946,342],[946,382],[925,382],[925,385]],"min":6}}};</script>
+<script>
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)]
+const root = document.documentElement
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v))
+const NS = 'http://www.w3.org/2000/svg'
+const el = (tag, attrs = {}, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); parent && parent.appendChild(e); return e }
+const P = (pts) => pts.map((p) => p.join(',')).join(' ')
+
+// ——— Mișcarea: setarea sistemului, cu un comutator pentru schiță ———
+const mq = matchMedia('(prefers-reduced-motion: reduce)')
+let userStill = null
+const isStill = () => userStill ?? mq.matches
+const hooks = []
+function applyStill() {
+  root.classList.toggle('still', isStill())
+  $('#tMotion').setAttribute('aria-pressed', String(!isStill()))
+  $('#tMotion b').textContent = isStill() ? 'oprită (ca la „reduce motion”)' : 'pornită'
+  hooks.forEach((f) => f())
+}
+mq.addEventListener('change', applyStill)
+$('#tMotion').onclick = () => { userStill = !isStill(); applyStill() }
+$('#tType').onclick = (e) => {
+  const on = root.classList.toggle('t-cond')
+  e.currentTarget.setAttribute('aria-pressed', String(on))
+  $('#tType b').textContent = on ? 'font condensat (previzualizare, doar pe Windows)' : 'font de sistem'
+  hooks.forEach((f) => f())
+}
+root.style.setProperty('--grain', `url("data:image/svg+xml,${encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 0'/></filter><rect width='100%' height='100%' filter='url(#n)'/></svg>")}")`)
+
+// ——— Bucăți repetate: starea, „Urgență”, rama aplicației ———
+const SHAPE = {
+  liber: '<circle r="2.5"/>',
+  aglomerat: '<polygon points="0,-2.6 2.6,2.4 -2.6,2.4"/>',
+  foarte: '<rect x="-2.5" y="-2.5" width="5" height="5" rx=".7"/><rect x="-.4" y="-1.6" width=".8" height="2" fill="#000"/><rect x="-.4" y="1" width=".8" height=".8" fill="#000"/>',
+}
+const LABEL = { liber: 'Liber', aglomerat: 'Aglomerat', foarte: 'Foarte aglomerat' }
+const shape = (s, n = 12) => `<svg viewBox="-3 -3 6 6" width="${n}" height="${n}" aria-hidden="true">${SHAPE[s]}</svg>`
+$$('[data-chip]').forEach((e) => { const s = e.dataset.chip; e.outerHTML = `<span class="chip chip-${s}">${shape(s)}${LABEL[s]}</span>` })
+const SOS = '<button class="btn-sos" type="button" aria-label="Urgență: cerere de ajutor către operator"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/></svg><span>Urgență<small>cerere de ajutor</small></span></button>'
+$$('[data-sos]').forEach((e) => (e.outerHTML = SOS))
+const ICON = {
+  acasa: 'M12 3 2.5 11.5h3V20h5v-5.5h3V20h5v-8.5h3z',
+  harta: 'M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7Zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5Z',
+  oferte: 'M21.4 11.6 12.4 2.6A2 2 0 0 0 11 2H4a2 2 0 0 0-2 2v7c0 .5.2 1 .6 1.4l9 9a2 2 0 0 0 2.8 0l7-7a2 2 0 0 0 0-2.8ZM6.5 8A1.5 1.5 0 1 1 6.5 5a1.5 1.5 0 0 1 0 3Z',
+  info: 'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm1 15h-2v-6h2v6Zm0-8h-2V7h2v2Z',
+}
+const TABS = [['acasa', 'Acasă'], ['harta', 'Hartă'], ['oferte', 'Oferte'], ['info', 'Info']]
+$$('.phone').forEach((p) => {
+  p.insertAdjacentHTML('afterbegin', `<div class="pbar${p.dataset.bar === 'over' ? ' over' : ''}"><b class="wordmark">FLOW</b><span class="sim-badge">SIMULAT</span>${SOS}</div>`)
+  p.insertAdjacentHTML('beforeend', `<nav class="tabbar" aria-label="Secțiuni">${TABS.map(([id, l]) => `<span class="${p.dataset.tab === id ? 'active' : ''}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[id]}"/></svg>${l}${id === 'oferte' && p.dataset.badge ? '<i class="dot"></i>' : ''}</span>`).join('')}</nav>`)
+})
+
+// ——— Curentul: linii de lumină care pornesc strâns și se răresc. Ocolesc cursorul. Decor, nu date. ———
+function makeFlow(cv) {
+  const c = cv.getContext('2d'), host = cv.parentElement
+  let w = 0, h = 0, ps = [], raf = 0, vis = false, last = 0, T = 0, nx = .5, cone = .55, axis = 0
+  const ob = { x: -999, y: -999, a: 0, tx: 0, ty: 0, ta: 0, t: -1e9 }
+  const v = [0, 0], K = 21
+  function spawn(p, warm, mid) {
+    const ang = axis + (Math.random() * 2 - 1) * cone * (mid ? .2 : .3 + .7 * Math.random())
+    const r = .13 * h + (warm ? Math.random() * 1.3 * h : 0)
+    p.x = nx * w + Math.sin(ang) * r
+    p.y = -.14 * h + Math.cos(ang) * r
+    p.k = .75 + Math.random() * .5; p.acc = 0
+    p.h = p.h || new Float32Array(K * 2)
+    for (let q = 0; q < K; q++) { p.h[q * 2] = p.x; p.h[q * 2 + 1] = p.y }
+    return p
+  }
+  function vel(x, y) {
+    const dx = x - nx * w, dy = y + .14 * h, r = Math.hypot(dx, dy) || 1
+    const s = 2.3 * clamp((.36 * h) / r, .38, 1.7) // repede și strâns sus, încet și larg jos
+    let ux = dx / r, uy = dy / r
+    const n = .16 * Math.sin(x * .006 + T * .00035) * Math.cos(y * .005 - T * .00028), cs = Math.cos(n), sn = Math.sin(n)
+    ;[ux, uy] = [ux * cs - uy * sn, ux * sn + uy * cs]
+    v[0] = ux * s; v[1] = uy * s
+    if (ob.a > 1) { // curgere în jurul unui cilindru, în reperul curentului local
+      const ex = x - ob.x, ey = y - ob.y, a2 = ob.a * ob.a
+      let rr = ex * ex + ey * ey
+      if (rr < a2 * 40) {
+        if (rr < a2) rr = a2
+        const lx = ex * ux + ey * uy, ly = -ex * uy + ey * ux, f = (s * a2) / (rr * rr)
+        const du = -f * (lx * lx - ly * ly), dv = -f * 2 * lx * ly
+        v[0] += du * ux - dv * uy; v[1] += du * uy + dv * ux
+      }
+    }
+  }
+  function frame(now) {
+    raf = requestAnimationFrame(frame)
+    const dt = clamp((now - last) / 16.7, .2, 2.5); last = now; T = now
+    if (now - ob.t > 2600) { // fără cursor, o „piatră” se plimbă singură prin curent
+      const tt = now * .00022
+      ob.tx = w * (.5 + .3 * Math.sin(tt * 1.3)); ob.ty = h * (.48 + .2 * Math.sin(tt * 1.9 + 1)); ob.ta = Math.min(w, h) * .09
+    }
+    ob.x += (ob.tx - ob.x) * .08 * dt; ob.y += (ob.ty - ob.y) * .08 * dt; ob.a += (ob.ta - ob.a) * .06 * dt
+    for (let i = 0; i < ps.length; i++) {
+      const p = ps[i]
+      vel(p.x, p.y); p.x += v[0] * p.k * dt; p.y += v[1] * p.k * dt; p.acc += dt
+      if (p.acc >= 5) { p.acc -= 5; p.h.copyWithin(2, 0, K * 2 - 2); p.h[0] = p.x; p.h[1] = p.y } // un punct nou în dâră, la pas fix
+      if (p.h[K * 2 - 1] > h + 20 || p.x < -260 || p.x > w + 260) spawn(p, false, i === 0) // iese abia când i-a ieșit și coada
+    }
+    c.clearRect(0, 0, w, h); c.globalCompositeOperation = 'lighter'; c.lineWidth = 1.1
+    for (let j = 0; j < 4; j++) trail(0, ps.length, j, 'rgba(188,231,255,' + [.62, .4, .22, .09][j] + ')')
+  }
+  function trail(from, to, j, color) { // dâra în patru trepte de la cap spre coadă
+    const S = (K - 1) / 4, a = j * S
+    c.beginPath()
+    for (let i = from; i < to; i++) {
+      const p = ps[i], t = p.h
+      if (j) c.moveTo(t[a * 2], t[a * 2 + 1]); else { c.moveTo(p.x, p.y); c.lineTo(t[0], t[1]) }
+      for (let q = a + 1; q <= a + S; q++) c.lineTo(t[q * 2], t[q * 2 + 1])
+    }
+    c.strokeStyle = color; c.stroke()
+  }
+  function still() { // fără mișcare: aceleași linii, ca o fotografie cu expunere lungă
+    T = 0; ob.x = w * .6; ob.y = h * .46; ob.a = Math.min(w, h) * .09
+    c.globalCompositeOperation = 'source-over'; c.clearRect(0, 0, w, h); c.globalCompositeOperation = 'lighter'
+    const n = Math.min(ps.length, 240)
+    for (let i = n - 1; i >= 0; i--) {
+      const p = spawn({}, false, i === 0)
+      c.beginPath(); c.moveTo(p.x, p.y)
+      for (let k = 0; k < 500 && p.y < h + 30 && p.x > -30 && p.x < w + 30; k++) { vel(p.x, p.y); p.x += v[0] * 3; p.y += v[1] * 3; c.lineTo(p.x, p.y) }
+      c.strokeStyle = 'rgba(188,231,255,.17)'; c.lineWidth = 1; c.stroke()
+    }
+  }
+  function sync() {
+    cancelAnimationFrame(raf); raf = 0
+    if (!w) return
+    if (isStill()) still()
+    else if (vis) { last = performance.now(); raf = requestAnimationFrame(frame) }
+  }
+  new ResizeObserver(() => {
+    const r = cv.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1)
+    w = r.width; h = r.height
+    if (!w || !h) return
+    cv.width = w * dpr; cv.height = h * dpr; c.setTransform(dpr, 0, 0, dpr, 0, 0)
+    const wide = w > h * 1.05
+    nx = wide ? .7 : .5; cone = wide ? .82 : .55; axis = wide ? -.2 : 0
+    ps = Array.from({ length: Math.min(1400, Math.round((w * h) / 700)) }, (_, i) => spawn({}, true, i === 0))
+    sync()
+  }).observe(cv)
+  new IntersectionObserver(([e]) => { vis = e.isIntersecting; sync() }).observe(cv)
+  host.addEventListener('pointermove', (e) => {
+    const r = cv.getBoundingClientRect()
+    ob.tx = e.clientX - r.left; ob.ty = e.clientY - r.top; ob.ta = Math.min(w, h) * .11; ob.t = performance.now()
+  })
+  hooks.push(sync)
+}
+makeFlow($('#heroFlow'))
+makeFlow($('#phoneFlow'))
+
+// ——— Harta: geometria reală (contur, alei, construcții), aceeași în toate schițele ———
+const base = $('#base')
+el('polygon', { points: P(GEO.outline), class: 'm-out' }, base)
+GEO.alleys.forEach((a) => el('polyline', { points: P(a), class: 'm-alley' }, base))
+GEO.fac.forEach((f) => el('polygon', { points: P(f.poly), class: 'm-fac m-' + f.k }, base))
+const inside = (poly, x, y) => { let c = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const [xi, yi] = poly[i], [xj, yj] = poly[j]; if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) c = !c } return c }
+const HR = 12, HEX = []
+for (let row = 0, y = GEO.box.y1; y < GEO.box.y2; y += HR * 1.5, row++) for (let x = GEO.box.x1 + (row % 2 ? HR * .866 : 0); x < GEO.box.x2; x += HR * 1.732) if (inside(GEO.outline, x, y)) HEX.push([x, y])
+const hexD = (c, r = HR - 1.4) => { let d = ''; for (let i = 0; i < 6; i++) { const a = (Math.PI / 3) * i + Math.PI / 6; d += (i ? 'L' : 'M') + (c[0] + r * Math.cos(a)).toFixed(1) + ' ' + (c[1] + r * Math.sin(a)).toFixed(1) } return d + 'Z' }
+el('path', { d: HEX.map((h) => hexD(h)).join(''), class: 'm-hex' }, $('#hexes'))
+const ZONE = Object.fromEntries(GEO.zones.map((z) => [z.id, z]))
+const CAT = { scena: '#ffa0d1', experienta: '#e9e6f2', sport: '#e9e6f2', music: '#c1a5fc', food: '#ffa0d1', cafe: '#c1a5fc', fashion: '#bce7ff', partener: '#7fd6c8' } // ca în src/map/NibiruMap.tsx
+
+/** o.view [x,y,w,h] · o.st {zonă: stare} · o.labels {zonă: text} · o.route · o.me · o.dest · o.venues · o.help · o.pick · o.offer */
+function mkMap(box, o) {
+  const svg = el('svg', { viewBox: o.view.join(' '), preserveAspectRatio: 'xMidYMid ' + (o.fit || 'slice'), class: 'm-svg', role: 'img', 'aria-label': o.aria || 'Harta NIBIRU, schiță' })
+  box.appendChild(svg)
+  el('use', { href: '#base' }, svg); el('use', { href: '#hexes' }, svg)
+  for (const id in o.st || {}) { const z = ZONE[id]; el('path', { d: HEX.filter((h) => Math.hypot(h[0] - z.x, h[1] - z.y) <= z.r).map((h) => hexD(h)).join(''), class: 'hx hx-' + o.st[id] }, svg) }
+  if (o.venues) GEO.venues.forEach((v) => el('circle', { cx: v[0], cy: v[1], class: 'm-venue', fill: CAT[v[2]] }, svg))
+  if (o.route) { el('polyline', { points: P(o.route), class: 'r-base' }, svg); el('polyline', { points: P(o.route), class: 'r-flow' }, svg) }
+  if (o.dest) el('circle', { cx: o.dest[0], cy: o.dest[1], class: 'r-dest' }, svg)
+  if (o.pick) el('circle', { cx: o.pick[0], cy: o.pick[1], class: 'm-pick' }, svg)
+  if (o.me) { el('circle', { cx: o.me[0], cy: o.me[1], class: 'me-ring' }, svg); el('circle', { cx: o.me[0], cy: o.me[1], class: 'me-dot' }, svg) }
+  const labs = []
+  const lab = (x, y, html, cls = '') => { const d = document.createElement('span'); d.className = 'm-lab ' + cls; d.innerHTML = html; box.appendChild(d); labs.push([d, x, y]) }
+  for (const id in o.labels || {}) { const z = ZONE[id], s = (o.st || {})[id]; lab(z.x, z.y - (o.labelUp ? z.r * .55 : 0), (s ? shape(s, 11) : '') + `<i>${o.labels[id]}</i>`, s ? 'zl-' + s : '') }
+  if (o.help) GEO.help.forEach((h) => lab(h.at[0], h.at[1], 'H', 'm-pin'))
+  if (o.offer) lab(o.offer[0], o.offer[1], '−20%', 'm-offer')
+  box.insertAdjacentHTML('beforeend', `<span class="m-note">${o.note || 'SIMULARE'}</span><span class="m-osm">© OpenStreetMap contributors</span>`)
+  const lay = () => {
+    const m = svg.getScreenCTM(), r = box.getBoundingClientRect()
+    if (!m || !m.a) return
+    svg.style.setProperty('--u', 1 / m.a) // câte unități de hartă are un pixel: grosimile rămân în pixeli
+    for (const [d, x, y] of labs) { d.style.left = m.a * x + m.e - r.left + 'px'; d.style.top = m.d * y + m.f - r.top + 'px' }
+  }
+  new ResizeObserver(lay).observe(box); lay()
+  return { svg, lay }
+}
+const ST = { center: 'foarte', arena: 'aglomerat', planete: 'liber', partners: 'liber', parc: 'liber', beraria: 'liber', gate: 'liber' }
+const B = GEO.box, FULL = [B.x1, B.y1, B.x2 - B.x1, B.y2 - B.y1]
+const RP = GEO.routes.planetePartners, RC = GEO.routes.centerPlanete
+const DONUT = [[1075,644],[1065,621],[1025,581],[977,600],[972,578],[968,556],[966,538],[966,521],[968,486],[973,458],[979,437],[987,418],[1025,422],[1065,382],[1105,382],[1119,397],[1122,394]] // walk() de la Muzeul Planetelor la standul 22
+
+mkMap($('#mapF'), { view: [890, 250, 520, 1014], st: ST, labels: { partners: 'Parteneri', planete: 'Muzeul Planetelor', parc: 'Parc distracții' }, venues: true })
+mkMap($('#mapB'), { view: [890, 250, 520, 1014], st: ST, labels: { planete: 'Muzeul Planetelor', parc: 'Parc distracții' }, venues: true, route: RP.pts, me: RP.pts[0], dest: RP.pts.at(-1), offer: [1118, 404] })
+mkMap($('#mapD'), { view: FULL, help: true, me: [ZONE.center.x, ZONE.center.y], note: 'PUNCTE DE AJUTOR', aria: 'Punctele de ajutor: cortul medical, punctul medical, Help Desk' })
+mkMap($('#mapW'), { view: [760, 210, 1150, 760], st: ST, labels: { center: 'Center Stage', arena: 'Arena', planete: 'Muzeul Planetelor', beraria: 'Berăria', parc: 'Parc distracții', gate: 'Acces' }, venues: true, route: DONUT, me: DONUT[0], pick: DONUT.at(-1) })
+
+// ——— Linia: traseul se desenează cu derularea ———
+const lm = mkMap($('#lmap'), { view: FULL, fit: 'meet', st: { center: 'foarte', planete: 'liber' }, labels: { center: 'Center Stage', planete: 'Muzeul Planetelor' }, labelUp: true, note: 'EXEMPLU DIN DEMO-UL LIVE · SIMULAT', aria: 'Traseu pe alei de la Center Stage la Muzeul Planetelor' })
+const rb = el('polyline', { points: P(RC.pts), class: 'r-base' }, lm.svg), rd = el('polyline', { points: P(RC.pts), class: 'r-draw' }, lm.svg)
+const dest = el('circle', { cx: RC.pts.at(-1)[0], cy: RC.pts.at(-1)[1], class: 'r-dest' }, lm.svg)
+const meR = el('circle', { class: 'me-ring' }, lm.svg), meD = el('circle', { class: 'me-dot' }, lm.svg)
+const len = rd.getTotalLength(), steps = $$('.steps li'), linia = $('#linia'), hero = $('#hero')
+rd.style.strokeDasharray = rb.style.strokeDasharray = len
+$('#lmin').textContent = RC.min + ' min pe alei'
+function setLine(p) {
+  const d = clamp((p - .42) / .5)
+  rd.style.strokeDashoffset = rb.style.strokeDashoffset = len * (1 - d)
+  rd.setAttribute('class', d >= 1 ? 'r-flow' : 'r-draw'); if (d >= 1) rd.style.strokeDasharray = ''; else rd.style.strokeDasharray = len
+  const pt = rd.getPointAtLength(len * d)
+  for (const c of [meR, meD]) { c.setAttribute('cx', pt.x); c.setAttribute('cy', pt.y) }
+  dest.style.opacity = d >= 1 ? 1 : .3
+  let cur = steps[0]
+  steps.forEach((li) => { const on = p >= +li.dataset.at; li.classList.toggle('on', on); li.classList.remove('cur'); if (on) cur = li })
+  cur.classList.add('cur')
+}
+let tick = false
+function onScroll() {
+  if (tick) return
+  tick = true
+  requestAnimationFrame(() => {
+    tick = false
+    hero.style.setProperty('--hs', isStill() ? 0 : clamp(scrollY / hero.offsetHeight))
+    const r = linia.getBoundingClientRect()
+    setLine(isStill() ? 1 : clamp(-r.top / Math.max(1, r.height - innerHeight)))
+  })
+}
+addEventListener('scroll', onScroll, { passive: true }); addEventListener('resize', onScroll); hooks.push(onScroll)
+
+// ——— Mici interacțiuni din schiță ———
+$('#claim').onclick = () => { $('#shOffer').hidden = true; $('#shCode').hidden = false }
+$('#unclaim').onclick = () => { $('#shOffer').hidden = false; $('#shCode').hidden = true }
+$('#easeGo').onclick = () => $('#easeDemo').classList.toggle('go')
+
+// Planșa „puncte = date, linii = FLOW”
+{
+  const a = $('#specDots'); let s = 7
+  const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647
+  for (let row = 0, y = 12; y < 170; y += 21, row++) for (let x = (row % 2 ? 12 : 0) + 8; x < 400; x += 24.2) {
+    const st = x > 250 && y > 40 && y < 140 ? 'foarte' : x > 120 ? 'aglomerat' : 'liber'
+    el('path', { d: hexD([x, y], 12.6), class: 'hx hx-' + st }, a)
+    const n = st === 'foarte' ? 3 : st === 'aglomerat' ? (rnd() < .6 ? 1 : 0) : rnd() < .18 ? 1 : 0
+    for (let i = 0; i < n; i++) el('circle', { cx: x + (rnd() - .5) * 15, cy: y + (rnd() - .5) * 15, r: 2.6, fill: '#0a0a0a', stroke: '#fff', 'stroke-width': 1.2 }, a)
+  }
+  const b = $('#specLines')
+  for (let i = 0; i < 22; i++) { const y0 = 85 + (i - 10.5) * 2.2, y1 = 85 + (i - 10.5) * 7.4; el('path', { d: `M-10 ${y0} C 140 ${y0}, 200 ${y1}, 410 ${y1 + (i % 3) * 1.5}`, fill: 'none', stroke: '#bce7ff', 'stroke-width': 1, 'stroke-opacity': .5 }, b) }
+}
+
+// Culorile, cu rol și contrast pe negru
+$('#swatches').innerHTML = [
+  ['#000', 'Fundal', 'pagina'], ['#0a0a0a', 'Scufundat', 'harta, bara de taburi · nou în tokens'], ['#111', 'Card', 'fișe și carduri'], ['#1c1c1c', 'Ridicat', 'blocuri în carduri'],
+  ['#242424', 'Separator · 1,4:1', 'doar despărțitor; niciodată singura margine a unui control'], ['#6b6b6b', 'Margine de control · 3,9:1', 'butoane și câmpuri fără fundal · nou'],
+  ['#fff', 'Text · 21:1', 'conținut'], ['#b4b4b4', 'Text secundar · 10,1:1', 'note și etichete'],
+  ['#ffa0d1', 'Roz · tu · 11,2:1', 'acțiunea principală și poziția ta; text negru pe roz 11,2:1'], ['#ff93d9', 'Roz, margine · 10,4:1', 'ce ai ales: standul, vibe-ul · nou în tokens'],
+  ['#bce7ff', 'Albastru · FLOW · 16:1', 'linia, traseul, marca, focusul'], ['#c1a5fc', 'Mov · oferta · 10,1:1', 'oferte și Jackpot'], ['#ddbb63', 'Auriu · prietenul · 11,4:1', '„Ne întâlnim?” · rol propus, nou în tokens'],
+  ['#74ca3b', 'Liber ● · 10,3:1', 'doar stare'], ['#f5b83d', 'Aglomerat ▲ · 11,8:1', 'doar stare'], ['#ff6a6a', 'Foarte aglomerat ■ · 7,5:1', 'doar stare și „Urgență”'], ['#9a9a9a', '„Liber” la operator · 7,5:1', 'gri, ca să iasă în față problemele'],
+].map(([c, n, r]) => `<div class="sw"><i style="background:${c}"></i><div><b>${n}</b><code>${c}</code><br>${r}</div></div>`).join('')
+
+// ——— Planetele: orbite eliptice, perioada crește cu a^1,5 (Kepler). Lumina vine din centru. ———
+{
+  const svg = $('#orr'), CX = 320, CY = 170
+  const PL = [[32, '#f0a35a', '#8a4318', 'Scene și concerte'], [15, '#cfe3ea', '#4f7482', 'Food Corner'], [19, '#b9846a', '#4f2f22', 'Cafenea / Bar'], [12, '#e6dca8', '#857a45', 'Experiențe'], [23, '#ff8fc4', '#8c2f63', 'Music spot'], [21, '#d2a56d', '#6b4a22', 'Fashion Street'], [16, '#a9b6f0', '#414a8a', 'Sport'], [25, '#a8544a', '#4a1d18', 'Parteneri']]
+  const defs = el('defs', {}, svg)
+  el('circle', { cx: CX, cy: CY, r: 3, fill: '#fff' }, svg)
+  const ps = PL.map(([r, c1, c2, name], i) => {
+    const a = 60 + i * 34
+    el('ellipse', { cx: CX, cy: CY, rx: a, ry: a * .4, fill: 'none', stroke: '#bce7ff', 'stroke-opacity': .14, 'stroke-width': 1 }, svg)
+    const g = el('radialGradient', { id: 'pg' + i, r: '75%' }, defs)
+    el('stop', { offset: 0, 'stop-color': c1 }, g); el('stop', { offset: 1, 'stop-color': c2 }, g)
+    return { a, R: r * .34 + 5, w: .42 * Math.pow(60 / a, 1.5), th: i * 2.4, g, c1, name }
+  })
+  ps.forEach((p) => (p.node = el('circle', { fill: `url(#${p.g.id})`, stroke: '#fff', 'stroke-width': 0 }, svg)))
+  let hi = -1, raf = 0, last = 0, vis = false
+  $('#cats').innerHTML = ps.map((p, i) => `<button type="button" data-i="${i}"><i style="background:${p.c1}"></i>${p.name}</button>`).join('')
+  $$('#cats button').forEach((b) => { const on = () => { hi = +b.dataset.i; draw() }, off = () => { hi = -1; draw() }; b.onmouseenter = b.onfocus = on; b.onmouseleave = b.onblur = off })
+  function draw() {
+    ps.forEach((p, i) => {
+      const s = Math.sin(p.th), co = Math.cos(p.th), k = 1 + .16 * s
+      p.node.setAttribute('cx', CX + p.a * co); p.node.setAttribute('cy', CY + p.a * .4 * s); p.node.setAttribute('r', p.R * k)
+      p.node.setAttribute('stroke-width', i === hi ? 2 : 0); p.z = s
+      const m = Math.hypot(co, s * .4) || 1
+      p.g.setAttribute('cx', 50 - (co / m) * 30 + '%'); p.g.setAttribute('cy', 50 - ((s * .4) / m) * 30 + '%')
+    })
+    ;[...ps].sort((a, b) => a.z - b.z).forEach((p) => svg.appendChild(p.node)) // cele din față se desenează ultimele
+  }
+  function loop(now) { raf = requestAnimationFrame(loop); const dt = Math.min(.05, (now - last) / 1000); last = now; if (hi < 0) ps.forEach((p) => (p.th += p.w * dt)); draw() }
+  const sync = () => { cancelAnimationFrame(raf); raf = 0; draw(); if (vis && !isStill()) { last = performance.now(); raf = requestAnimationFrame(loop) } }
+  new IntersectionObserver(([e]) => { vis = e.isIntersecting; sync() }).observe(svg)
+  hooks.push(sync)
+}
+
+// ——— Marea: aceleași linii, ca valuri ———
+{
+  const sea = $('#sea')
+  for (let k = 0; k < 5; k++) {
+    const wl = 200 + k * 55, amp = 5 + k * 2.2, y = 20 + k * 21
+    let d = `M${-wl} ${y}`
+    for (let x = -wl; x <= 1600 + wl; x += 10) d += `L${x} ${(y + amp * Math.sin((x / wl) * 2 * Math.PI)).toFixed(1)}`
+    const p = el('path', { d, class: 'wave' }, sea)
+    p.style.setProperty('--wl', wl + 'px'); p.style.animationDuration = 10 + k * 4 + 's'; p.style.opacity = .7 - k * .12
+  }
+}
+
+applyStill()
+onScroll()
+</script>
+</body>
+</html>

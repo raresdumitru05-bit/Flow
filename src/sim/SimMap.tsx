@@ -46,7 +46,7 @@ export function SimMap(props: {
   blind?: boolean
 }) {
   const box = useRef<HTMLDivElement>(null)
-  const refs = useRef<{ rects: L.Rectangle[]; markers: L.CircleMarker[]; overlay: L.LayerGroup } | null>(null)
+  const refs = useRef<{ rects: L.Rectangle[]; markers: (L.CircleMarker | L.Marker)[]; overlay: L.LayerGroup } | null>(null)
   const counts = useRef(props.counts)
   counts.current = props.counts
   const onVenue = useRef(props.onVenue)
@@ -65,9 +65,13 @@ export function SimMap(props: {
         .bindTooltip('', { permanent: true, direction: 'center', className: 'zone-label' })
         .addTo(map),
     )
+    // Pe telefon (onVenue), standurile sunt pătrate albe, ca la /p: acolo rozul, movul și albastrul înseamnă „tu”, „oferta” și „FLOW”.
+    const pin = L.divIcon({ className: 'stand-pin', iconSize: undefined })
     const markers = VENUES.map((v) =>
-      L.circleMarker(ll([v.x, v.y]), { pane: 'marks', radius: 3.5, color: '#000', weight: 1.2, fillColor: props.plain ? '#cfcfcf' : CAT_COLOR[v.cat], fillOpacity: 1 })
-        .bindTooltip('', { className: 'venue-tip', direction: 'top' }),
+      (props.onVenue
+        ? L.marker(ll([v.x, v.y]), { pane: 'marks', icon: pin, keyboard: false, bubblingMouseEvents: true })
+        : L.circleMarker(ll([v.x, v.y]), { pane: 'marks', radius: 3.5, color: '#000', weight: 1.2, fillColor: props.plain ? '#cfcfcf' : CAT_COLOR[v.cat], fillOpacity: 1 })
+      ).bindTooltip('', { className: 'venue-tip', direction: 'top' }),
     )
     markers.forEach((m) => m.addTo(map))
     // Punctele sunt mici și dese: o atingere alege standul cel mai apropiat de deget, dacă e la cel mult 18 px.

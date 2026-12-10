@@ -11,6 +11,17 @@
       "port": 3000
     },
     {
+      "name": "flow-alt",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": [
+        "cross-env",
+        "LIVE_PORT=4100",
+        "tsx",
+        "server/index.ts"
+      ],
+      "port": 3100
+    },
+    {
       "name": "remotion",
       "runtimeExecutable": "npx",
       "runtimeArgs": [

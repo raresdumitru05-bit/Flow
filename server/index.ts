@@ -3,6 +3,7 @@ import os from 'node:os'
 import path from 'node:path'
 import { Worker } from 'node:worker_threads'
 import { HOTSPOT, START_ZONE, VIBES, ZONE_BY_ID, routeBetween } from '../shared/fixture'
+import { portRule } from '../shared/routes'
 import type { Vibe } from '../shared/types'
 import { enrich } from './ai'
 import { DEFAULT_CONFIG, clampConfig, type SimConfig, type SimRun } from './daysim'
@@ -87,14 +88,14 @@ app.use(express.json({ limit: '2kb' }))
 
 // Ce adresă a fost cerută se vede după portul pe care a sosit cererea (în spatele tunelului adresa publică nu are port).
 // Fiecare adresă își servește doar paginile și API-ul ei; paginile celeilalte sunt trimise acolo.
-const isSimApi = (p: string) => p.startsWith('/api/sim') || p === '/api/ops/sim/run'
+// Regula însăși e în shared/routes.ts (portRule), ca să aibă test.
 app.use((req, res, nextFn) => {
   const live = req.socket.localPort === LIVE_PORT
   const query = req.originalUrl.slice(req.path.length) // păstrează ?key= și ?pid=
-  if (req.path.startsWith('/api/')) {
-    if (isSimApi(req.path) === live) return void res.status(404).json({ error: live ? 'Simularea pe zile este pe adresa HUD-ului.' : 'Demo-ul live este pe adresa lui.' })
-  } else if (live && ['/', '/ops', '/user'].includes(req.path)) return void res.redirect(`/live${query}`)
-  else if (!live && ['/p', '/live'].includes(req.path)) return void res.redirect(`http://${req.hostname}:${LIVE_PORT}${req.path}${query}`)
+  const rule = portRule(req.path, live)
+  if (rule === 'refuse') return void res.status(404).json({ error: live ? 'Simularea pe zile este pe adresa HUD-ului.' : 'Demo-ul live este pe adresa lui.' })
+  if (rule === 'to-live-root') return void res.redirect(`/live${query}`)
+  if (rule === 'to-live-port') return void res.redirect(`http://${req.hostname}:${LIVE_PORT}${req.path}${query}`)
   nextFn()
 })
 

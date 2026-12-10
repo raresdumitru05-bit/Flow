@@ -120,10 +120,11 @@ export function walk(from: Pt, to: Pt, cost?: (a: Pt, b: Pt) => number): { point
 }
 
 /** Punctele de ajutor, la pozițiile măsurate pe harta oficială: cortul medical (nord-vest), punctul medical (sud-est), Help Desk. */
-export const HELP: { name: string; at: Pt }[] = [
-  { name: 'Cort medical', at: at('Cort Medical') },
-  { name: 'Punct medical', at: at('Medical') },
-  { name: 'Help Desk', at: at('Help Desk') },
+// labelDir: pe ce parte stă eticheta pe harta mică din Info, ca numele să nu se calce între ele
+export const HELP: { name: string; at: Pt; labelDir: 'left' | 'right' | 'top' | 'bottom' }[] = [
+  { name: 'Cort medical', at: at('Cort Medical'), labelDir: 'right' },
+  { name: 'Punct medical', at: at('Medical'), labelDir: 'left' },
+  { name: 'Help Desk', at: at('Help Desk'), labelDir: 'top' },
 ]
 
 /** Cel mai apropiat punct de ajutor, măsurat pe alei, și drumul până la el. */

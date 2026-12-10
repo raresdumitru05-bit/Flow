@@ -1,10 +1,10 @@
 import L from 'leaflet'
 import { useEffect, useRef } from 'react'
-import { ZONES, ZONE_BY_ID } from '../../shared/fixture'
+import { MAP, ZONES, ZONE_BY_ID } from '../../shared/fixture'
 import { STATUS_LABEL } from '../../shared/rules'
+import type { Pt } from '../../shared/paths'
 import type { RouteView, Status, ZoneDef, ZoneId, ZoneState } from '../../shared/types'
-import { VENUES } from '../../shared/world'
-import { CAT_COLOR } from '../map/NibiruMap'
+import { VENUES, type Cat } from '../../shared/world'
 import { createBaseMap, ll, runDots, type DotArea } from './mapBase'
 import { StatusShape } from './Status'
 
@@ -28,7 +28,9 @@ const DOT_AREAS: DotArea[] = ZONES.map((z) => ({ id: z.id, has: (x, y) => Math.h
 
 /** Harta NIBIRU redesenată, cu zoom, starea zonelor și punctele simulării. Aceeași componentă pentru participant și operator. */
 /** `help`: zonele din care a venit o cerere de ajutor (pe harta operatorului).
- *  `onVenue`: pe telefon, standurile din legendă apar ca puncte care se pot atinge (doar numele, fără cifre). */
+ *  `onVenue`: pe telefon, standurile din legendă apar ca pătrate albe care se pot atinge (doar numele, fără cifre).
+ *  Tot pentru telefon: `cat` lasă pe hartă doar o categorie, `picked` = standul ales, `offer` = zona cu ofertă (atingerea cheamă `onOffer`),
+ *  `friend` = zona prietenului, `points` = punctele de ajutor, `pad` = locul ocupat jos de fișă: traseul se încadrează deasupra ei. */
 export function FestivalMap(props: {
   zones: ZoneState[]
   route?: RouteView | null
@@ -36,9 +38,17 @@ export function FestivalMap(props: {
   showDensity?: boolean
   help?: ZoneId[]
   onVenue?: (id: number) => void
+  cat?: Cat | null
+  picked?: number | null
+  offer?: ZoneId | null
+  onOffer?: () => void
+  friend?: ZoneId | null
+  /** Puncte de ajutor. Cu `labelDir`, fiecare își arată numele (și minutele), iar „tu” primește și el etichetă: harta mică din Info. */
+  points?: { name: string; at: Pt; labelDir?: 'left' | 'right' | 'top' | 'bottom'; min?: number }[]
+  pad?: number
 }) {
   const box = useRef<HTMLDivElement>(null)
-  const refs = useRef<{ map: L.Map; circles: Record<string, L.Circle>; overlay: L.LayerGroup } | null>(null)
+  const refs = useRef<{ map: L.Map; circles: Record<string, L.Circle>; overlay: L.LayerGroup; venues: L.Marker[] } | null>(null)
   const density = useRef<Partial<Record<ZoneId, number>>>({})
   density.current = Object.fromEntries(props.zones.map((z) => [z.id, z.density]))
   const state = Object.fromEntries(props.zones.map((z) => [z.id, z]))
@@ -46,6 +56,11 @@ export function FestivalMap(props: {
   shown.current = props.zones.length ? ZONES.map((z) => state[z.id]?.status ?? 'liber') : null
   const onVenue = useRef(props.onVenue)
   onVenue.current = props.onVenue
+  const onOffer = useRef(props.onOffer)
+  onOffer.current = props.onOffer
+  const cat = useRef(props.cat)
+  cat.current = props.cat
+  const touched = useRef(false) // omul a mutat harta
 
   useEffect(() => {
     const map = createBaseMap(box.current!)
@@ -57,23 +72,31 @@ export function FestivalMap(props: {
         .bindTooltip('', { permanent: true, direction: z.labelDir, className: 'zone-label', opacity: 1 })
         .addTo(map)
     }
+    const venues: L.Marker[] = []
     if (props.onVenue) {
+      // Pătrate albe: punctele rotunde sunt ale simulării, iar rozul, movul și albastrul înseamnă „tu”, „oferta” și „FLOW”.
+      // Categoria se vede în filtre și în fișă. Mărimea e în CSS (.stand-pin), ca să crească la apropiere.
+      const icon = L.divIcon({ className: 'stand-pin', iconSize: undefined })
       for (const v of VENUES)
-        L.circleMarker(ll([v.x, v.y]), { pane: 'marks', radius: 3.5, color: '#000', weight: 1.2, fillColor: CAT_COLOR[v.cat], fillOpacity: 1 })
-          .bindTooltip(`<b>${v.name}</b>`, { className: 'venue-tip', direction: 'top' })
-          .addTo(map)
+        venues.push(
+          L.marker(ll([v.x, v.y]), { pane: 'marks', icon, keyboard: false, bubblingMouseEvents: true })
+            .bindTooltip(`<b>${v.name}</b>`, { className: 'venue-tip', direction: 'top' })
+            .addTo(map),
+        )
       // punctele sunt mici și dese: o atingere alege standul cel mai apropiat de deget, dacă e la cel mult 18 px
       map.on('click', (e) => {
         let best = -1
         let bestD = 18
         VENUES.forEach((v, i) => {
+          if (cat.current && v.cat !== cat.current) return
           const d = map.latLngToContainerPoint(ll([v.x, v.y])).distanceTo(e.containerPoint)
           if (d < bestD) [best, bestD] = [i, d]
         })
         if (best >= 0) onVenue.current?.(best)
       })
     }
-    refs.current = { map, circles, overlay: L.layerGroup().addTo(map) }
+    refs.current = { map, circles, overlay: L.layerGroup().addTo(map), venues }
+    for (const ev of ['pointerdown', 'wheel']) box.current!.addEventListener(ev, () => (touched.current = true), { passive: true })
 
     const stopDots = runDots(
       map,
@@ -101,6 +124,12 @@ export function FestivalMap(props: {
     for (const z of ZONES) r.circles[z.id].setTooltipContent(labelHtml(z, state[z.id], !!props.showDensity))
   })
 
+  // Filtrul pe categorie: celelalte standuri ies de pe hartă.
+  useEffect(() => {
+    const r = refs.current
+    r?.venues.forEach((m, i) => (!props.cat || VENUES[i].cat === props.cat ? m.addTo(r.map) : m.remove()))
+  }, [props.cat])
+
   // Traseul și poziția participantului.
   const routeKey = props.route ? `${props.route.from}-${props.route.to}-${props.route.points.length}-${props.route.points[props.route.points.length - 1].join()}` : ''
   const helpKey = props.help?.join() ?? ''
@@ -117,15 +146,43 @@ export function FestivalMap(props: {
     if (props.me) {
       const z = ZONE_BY_ID[props.me]
       const at = ll([z.x, z.y - z.r]) // pe marginea de sus a zonei, ca să nu acopere eticheta
-      L.circleMarker(at, { pane: 'marks', radius: 9, className: 'me-ring', interactive: false }).addTo(r.overlay)
+      const ring = L.circleMarker(at, { pane: 'marks', radius: 9, className: 'me-ring', interactive: false }).addTo(r.overlay)
+      if (props.points?.some((h) => h.labelDir)) ring.bindTooltip(`Tu · ${z.short}`, { permanent: true, direction: 'left', offset: [-8, 0], className: 'zone-label help-label me-label', opacity: 1 })
       L.circleMarker(at, { pane: 'marks', radius: 4.5, className: 'me-dot', interactive: false }).addTo(r.overlay)
+    }
+    if (props.picked != null) L.circleMarker(ll([VENUES[props.picked].x, VENUES[props.picked].y]), { pane: 'marks', radius: 9, className: 'venue-pick', interactive: false }).addTo(r.overlay)
+    if (props.friend) {
+      const z = ZONE_BY_ID[props.friend]
+      L.circleMarker(ll([z.x, z.y + z.r]), { pane: 'marks', radius: 8, className: 'friend-ring', interactive: false }).addTo(r.overlay)
+    }
+    if (props.offer) {
+      const z = ZONE_BY_ID[props.offer]
+      L.marker(ll([z.x, z.y]), { pane: 'marks', title: 'Ofertă', alt: 'Ofertă', icon: L.divIcon({ className: 'offer-pin', html: '%', iconSize: [28, 28] }) })
+        .on('click', () => onOffer.current?.())
+        .addTo(r.overlay)
+    }
+    for (const h of props.points ?? []) {
+      const pin = L.marker(ll(h.at), { pane: 'marks', title: h.name, alt: h.name, interactive: false, icon: L.divIcon({ className: 'help-pin', html: '+', iconSize: [16, 16] }) }).addTo(r.overlay)
+      if (h.labelDir) pin.bindTooltip(h.name + (h.min == null ? '' : ` · <i>${h.min} min</i>`), { permanent: true, direction: h.labelDir, className: 'zone-label help-label', opacity: 1 })
     }
     for (const id of props.help ?? []) {
       const at = ll([ZONE_BY_ID[id].x, ZONE_BY_ID[id].y])
       L.circleMarker(at, { pane: 'marks', radius: 16, className: 'sos-ring', interactive: false }).addTo(r.overlay)
       L.circleMarker(at, { pane: 'marks', radius: 6, className: 'sos-dot', interactive: false }).addTo(r.overlay)
     }
-  }, [routeKey, props.me, helpKey])
+  }, [routeKey, props.me, helpKey, props.picked, props.friend, props.offer, props.points])
+
+  // Cu o fișă peste hartă (`pad`), traseul se încadrează în partea rămasă liberă, sub bară și filtre.
+  // Fără traseu, tot acolo se încadrează stațiunea, până când omul mută el harta.
+  useEffect(() => {
+    const r = refs.current
+    if (!r || props.pad === undefined || (!props.route && touched.current)) return
+    box.current!.dispatchEvent(new Event('keydown')) // de aici harta nu se mai reîncadrează singură la redimensionare (vezi createBaseMap)
+    const v = MAP.view
+    const bounds = props.route ? L.latLngBounds(props.route.points.map(ll)) : L.latLngBounds(ll([v.x1, v.y2]), ll([v.x2, v.y1]))
+    const edge = props.route ? 40 : 0
+    r.map.fitBounds(bounds, { paddingTopLeft: [edge, 124 + edge], paddingBottomRight: [edge, props.pad + edge], maxZoom: 0, animate: false })
+  }, [routeKey, props.pad])
 
   return (
     <div className="map-wrap">
@@ -143,7 +200,7 @@ export function FestivalMap(props: {
   )
 }
 
-export function MapLegend() {
+export function MapLegend(props: { stands?: boolean }) {
   return (
     <ul className="legend" aria-label="Legendă">
       {(['liber', 'aglomerat', 'foarte'] as const).map((s) => (
@@ -167,6 +224,14 @@ export function MapLegend() {
         </svg>
         Puncte simulate, nu persoane reale
       </li>
+      {props.stands && (
+        <li>
+          <svg viewBox="-5 -5 10 10" width="14" height="14" aria-hidden="true">
+            <rect x="-3" y="-3" width="6" height="6" rx="1" fill="#fff" stroke="#000" strokeWidth="1" />
+          </svg>
+          Stand
+        </li>
+      )}
       <li>
         <svg viewBox="-5 -5 10 10" width="14" height="14" aria-hidden="true">
           <path d="M0 -4.5L3.9 -2.2V2.2L0 4.5L-3.9 2.2V-2.2Z" fill="#a3a3ad" fillOpacity=".5" />

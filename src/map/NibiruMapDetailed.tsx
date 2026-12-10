@@ -17,6 +17,23 @@ export const DETAIL_VIEW = { x: 520, y: -330, w: 2600, h: 1950 }
 
 const pts = (p: Pt[]) => p.map(([x, y]) => `${x},${y}`).join(' ')
 const line = (p: Pt[]) => 'M' + p.map(([x, y]) => `${x} ${y}`).join('L')
+/** Ca `line`, dar doar bucățile care ating cadrul hărții. Străzile, aleile și calea ferată din OpenStreetMap continuă
+ *  zeci de mii de unități în afara lui; desenate întregi, mai ales punctat, făceau zoomul să sacadeze (măsurat pe 10.12). */
+const M = 400
+const near = (a: Pt, b: Pt) =>
+  Math.max(a[0], b[0]) >= DETAIL_VIEW.x - M && Math.min(a[0], b[0]) <= DETAIL_VIEW.x + DETAIL_VIEW.w + M && Math.max(a[1], b[1]) >= DETAIL_VIEW.y - M && Math.min(a[1], b[1]) <= DETAIL_VIEW.y + DETAIL_VIEW.h + M
+function vline(p: Pt[]): string {
+  let d = ''
+  let open = false
+  for (let i = 0; i < p.length - 1; i++) {
+    if (!near(p[i], p[i + 1])) open = false
+    else {
+      d += (open ? '' : `M${p[i][0]} ${p[i][1]}`) + `L${p[i + 1][0]} ${p[i + 1][1]}`
+      open = true
+    }
+  }
+  return d
+}
 const centroid = (p: Pt[]): Pt => [p.reduce((s, q) => s + q[0], 0) / p.length, p.reduce((s, q) => s + q[1], 0) / p.length]
 const byKind = (k: string) => FACILITIES.filter((f) => f.kind === k)
 const fac = (name: string) => FACILITIES.find((f) => f.name === name)!
@@ -109,13 +126,13 @@ export function MapGroundDetailed() {
       ))}
       <g fill="none" strokeLinecap="round" strokeLinejoin="round">
         {ROADS.map((r, i) => (
-          <path key={i} d={line(r.pts)} stroke="#121117" strokeWidth={r.name ? 22 : 13} />
+          <path key={i} d={vline(r.pts)} stroke="#121117" strokeWidth={r.name ? 22 : 13} />
         ))}
         {ROADS.map((r, i) => (
-          <path key={i} d={line(r.pts)} stroke="#26242d" strokeWidth={r.name ? 17 : 9} />
+          <path key={i} d={vline(r.pts)} stroke="#26242d" strokeWidth={r.name ? 17 : 9} />
         ))}
         {ROADS.filter((r) => r.name).map((r, i) => (
-          <path key={i} d={line(r.pts)} stroke="#3a3744" strokeWidth="1.2" strokeDasharray="10 12" />
+          <path key={i} d={vline(r.pts)} stroke="#3a3744" strokeWidth="1.2" strokeDasharray="10 12" />
         ))}
       </g>
       {PLATFORM.map((p, i) => (
@@ -123,10 +140,10 @@ export function MapGroundDetailed() {
       ))}
       <g fill="none">
         {RAIL.map((r, i) => (
-          <path key={i} d={line(r)} stroke="#2a2932" strokeWidth="11" strokeDasharray="2 9" />
+          <path key={i} d={vline(r)} stroke="#2a2932" strokeWidth="11" strokeDasharray="2 9" />
         ))}
         {RAIL.map((r, i) => (
-          <path key={i} d={line(r)} stroke="#3b3945" strokeWidth="1.5" />
+          <path key={i} d={vline(r)} stroke="#3b3945" strokeWidth="1.5" />
         ))}
       </g>
       {/* digul spre epavă */}
@@ -150,13 +167,13 @@ export function MapGroundDetailed() {
       ))}
       <g fill="none" strokeLinecap="round" strokeLinejoin="round">
         {ALLEYS.map((a, i) => (
-          <path key={i} d={line(a)} stroke={C.alleyEdge} strokeWidth="19" />
+          <path key={i} d={vline(a)} stroke={C.alleyEdge} strokeWidth="19" />
         ))}
         {ALLEYS.map((a, i) => (
-          <path key={i} d={line(a)} stroke={C.alley} strokeWidth="14" />
+          <path key={i} d={vline(a)} stroke={C.alley} strokeWidth="14" />
         ))}
         {ALLEYS.map((a, i) => (
-          <path key={i} d={line(a)} stroke="#4a4656" strokeWidth="1" strokeDasharray="1 7" />
+          <path key={i} d={vline(a)} stroke="#4a4656" strokeWidth="1" strokeDasharray="1 7" />
         ))}
       </g>
       {/* Arena: terenul din interior */}
@@ -170,7 +187,7 @@ export function MapGroundDetailed() {
       ))}
       {/* gardul incintei */}
       {FENCES.map((f, i) => (
-        <path key={i} d={line(f)} fill="none" stroke="#8d88a0" strokeOpacity=".35" strokeWidth="1.5" strokeDasharray="3 4" />
+        <path key={i} d={vline(f)} fill="none" stroke="#8d88a0" strokeOpacity=".35" strokeWidth="1.5" strokeDasharray="3 4" />
       ))}
     </g>
   )

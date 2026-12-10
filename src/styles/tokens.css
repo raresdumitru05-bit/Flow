@@ -1,17 +1,30 @@
 /* Toate valorile de aspect stau aici. Sursa: nibiru.net (fundal negru, roz #ffa0d1, albastru #bce7ff,
    raze de 24px, butoane-pastilă, titluri bold cu majuscule). Fontul site-ului (Helvetica Now Display)
    este licențiat, așa că folosim familia Helvetica a sistemului. */
+/* Până se încarcă fontul titlurilor, fontul sistemului e micșorat la lățimea lui (măsurat: Arial Bold e de ~1,47 ori mai lat),
+   ca titlurile să nu iasă din ecran și să nu sară când apare fontul. */
+@font-face {
+  font-family: 'Display Fallback';
+  src: local('Arial Bold'), local('Arial-BoldMT'), local('HelveticaNeue-Bold'), local('Helvetica Neue Bold'), local('Roboto Bold'), local('Roboto-Bold');
+  font-weight: 700;
+  size-adjust: 68%;
+}
+
 :root {
   --bg: #000;
   --surface: #111;
   --surface-2: #1c1c1c;
+  --sunken: #0a0a0a; /* sub nivelul paginii: bara de sus, bara de taburi */
+  --line-strong: #6b6b6b; /* marginea unui control fără fundal: 3,2:1 pe #1c1c1c, 3,9:1 pe negru */
   --line: rgba(255, 255, 255, 0.14);
   --text: #fff;
-  --muted: #b4b4b4; /* 9.1:1 pe #111 */
+  --muted: #adadad; /* textul obișnuit și notele, griul stins (alb la ~68%): 8,4:1 pe #111, 7,6:1 pe #1c1c1c */
 
   --pink: #ffa0d1; /* acțiunea principală, ca în NIBIRU */
   --flow: #bce7ff; /* identitatea FLOW: traseul și marca */
-  --purple: #c1a5fc;
+  --purple: #c1a5fc; /* ofertele și Jackpot */
+  --pink-line: #ff93d9; /* ce ai ales tu: standul, vibe-ul */
+  --gold: #ddbb63; /* prietenul și „Ne întâlnim?” */
 
   --liber: #74ca3b; /* 9.2:1 pe #111 */
   --ok: #74ca3b; /* confirmări; rămâne verde și acolo unde „Liber” devine gri */
@@ -20,6 +33,35 @@
 
   --radius: 24px;
   --radius-sm: 14px;
-  --font: 'Helvetica Neue', Helvetica, Arial, system-ui, sans-serif;
+  --font: 'Geist Variable', 'Helvetica Neue', Helvetica, Arial, system-ui, sans-serif; /* Geist: licență OFL, pachetul @fontsource-variable/geist */
+  /* Granulația: zgomot generat aici (SVG), nu o imagine luată de undeva. Puncte rare și fine: pe chenare adaugă în medie ~3% lumină, pe fundalul
+     paginii ~1%: chenarele rămân cu o treaptă deasupra fundalului, iar textul din ele se citește curat. */
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.5' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 .6 0 0 0 -.27'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --grain-bg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.5' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 .42 0 0 0 -.2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --card-light: linear-gradient(rgba(255, 255, 255, 0.03), rgba(255, 255, 255, 0.008) 60%);
   --tap: 48px;
+
+  /* Titlurile: Barlow Condensed 700 (licență OFL, pachetul @fontsource/barlow-condensed), același pe orice telefon.
+     E mai îngust decât fontul sistemului, așa că titlurile cresc cu --ds. Restul textului rămâne pe --font.
+     Doar 400 și 700: la 800, Windows trece pe Arial Black. */
+  --marker: 'Permanent Marker', 'Segoe Print', 'Bradley Hand', 'Marker Felt', cursive; /* doar pentru „simulat” de sub siglă */
+  --display: 'Barlow Condensed', 'Display Fallback', var(--font);
+  --ds: 1.3;
+
+  /* Mișcarea: cele două curbe NIBIRU. Starea zonelor, alertele și „Urgență” nu se animă niciodată. */
+  --ease: cubic-bezier(0.25, 1, 0.5, 1); /* apăsări și treceri mici */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1); /* intrări, linia, fișa */
+  --t-press: 140ms;
+  --t-state: 320ms;
+  --t-reveal: 720ms;
+}
+
+/* Pe ecrane cu pixeli mari (laptop, monitor) fiecare punct al granulației se vede separat și arată ca purici de televizor;
+   pe telefon, punctele sunt sub ce distinge ochiul și se topesc între ele. Măsurat pe 10.12: ochiul vede pe telefon cam 40–60% din
+   contrastul fiecărui pixel. Aici granulația e la 45%, ca pagina să arate pe calculator ca pe telefon. */
+@media (max-resolution: 1.74dppx) {
+  :root {
+    --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.5' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 .27 0 0 0 -.1215'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    --grain-bg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.5' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 .189 0 0 0 -.09'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
 }

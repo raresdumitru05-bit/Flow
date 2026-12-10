@@ -180,7 +180,15 @@ export function runDots(map: L.Map, box: HTMLElement, areas: DotArea[], entry: P
   const dots: Dot[] = []
   let last = performance.now()
   let raf = 0
+  let zooming = false
+  const css = getComputedStyle(box)
+  const colors = STATUSES.map((s) => css.getPropertyValue(`--${s}`).trim()) // citite o dată, nu în fiecare cadru
   const frame = (now: number) => {
+    if (zooming) {
+      last = now
+      raf = requestAnimationFrame(frame)
+      return
+    }
     const dt = Math.min(0.1, (now - last) / 1000)
     last = now
     const w = want()
@@ -210,12 +218,11 @@ export function runDots(map: L.Map, box: HTMLElement, areas: DotArea[], entry: P
           const i = hexAt(d.x + dx, d.y + dy)
           if (i >= 0 && level[i] < 2) level[i] = k ? Math.max(level[i], 1) : 2
         })
-      const css = getComputedStyle(box)
       const shapes = STATUSES.map(() => [new Path2D(), new Path2D()])
       // între zone, pe alei, oamenii în mers sunt „Liber”
       level.forEach((l, i) => l && shapes[STATUSES.indexOf(st[hexArea[i]] ?? 'liber')][l - 1].addPath(HEX_PATHS[i]))
       STATUSES.forEach((s, k) => {
-        ctx.fillStyle = css.getPropertyValue(`--${s}`).trim()
+        ctx.fillStyle = colors[k]
         ctx.globalAlpha = 0.3
         ctx.fill(shapes[k][0])
         ctx.globalAlpha = 0.66
@@ -236,7 +243,13 @@ export function runDots(map: L.Map, box: HTMLElement, areas: DotArea[], entry: P
   }
   raf = requestAnimationFrame(frame)
   // în timpul animației de zoom pozițiile ar sări, așa că ascundem stratul până se termină
-  map.on('zoomstart', () => (cv.style.opacity = '0'))
-  map.on('zoomend', () => (cv.style.opacity = '1'))
+  map.on('zoomstart', () => {
+    zooming = true
+    cv.style.opacity = '0'
+  })
+  map.on('zoomend', () => {
+    zooming = false
+    cv.style.opacity = '1'
+  })
   return () => cancelAnimationFrame(raf)
 }
