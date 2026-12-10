@@ -140,11 +140,11 @@ slides.append(f'''<section class="s">
     <h3>Aceeași seară, ora 21:30</h3>
     <p style="margin-bottom:16px">Cât de pline sunt câteva zone, în simularea noastră.</p>
     <div class="bars">
-      <div class="bar"><span>Food &amp; Fashion</span><i><b class="c-f" style="width:87%"></b></i><span class="t-f">87%</span></div>
-      <div class="bar"><span>Promenada</span><i><b class="c-a" style="width:83%"></b></i><span class="t-a">83%</span></div>
-      <div class="bar"><span>Arena</span><i><b class="c-a" style="width:81%"></b></i><span class="t-a">81%</span></div>
-      <div class="bar"><span>Hype Play</span><i><b class="c-l" style="width:44%"></b></i><span class="t-l">44%</span></div>
-      <div class="bar"><span>Magazin Lidl</span><i><b class="c-l" style="width:32%"></b></i><span class="t-l">32%</span></div>
+      <div class="bar"><span>Food &amp; Fashion</span><i><b class="c-f" style="width:100%"></b></i><span class="t-f">106%</span></div>
+      <div class="bar"><span>Promenada</span><i><b class="c-f" style="width:89%"></b></i><span class="t-f">89%</span></div>
+      <div class="bar"><span>Arena</span><i><b class="c-a" style="width:80%"></b></i><span class="t-a">80%</span></div>
+      <div class="bar"><span>Hype Play</span><i><b class="c-l" style="width:25%"></b></i><span class="t-l">25%</span></div>
+      <div class="bar"><span>Magazin Lidl</span><i><b class="c-l" style="width:22%"></b></i><span class="t-l">22%</span></div>
       <div class="bar"><span>Central Stage</span><i><b class="c-l" style="width:1%"></b></i><span class="t-l">0%</span></div>
     </div>
     <p style="margin-top:16px;font-size:14px">Peste o jumătate de oră începe concertul de la Central Stage, iar zona ajunge de la 0% la 85%.</p>
@@ -186,26 +186,26 @@ slides.append(f'''<section class="s">
   <div class="card src"><span class="ic">APLICAȚIE</span><h3>Zona</h3><p>Doar zona celor care au acceptat, nu poziția exactă.</p></div>
 </div>
 <div class="sum">
-  <div class="card"><h3>Le combină într-o singură estimare, cu marja ei</h3><p style="font-size:26px;color:#fff;font-weight:800;margin-top:6px">~10.800 de oameni <span style="color:#9a9aad;font-weight:600">(10.400–11.100)</span></p><p style="margin-top:8px">Fiecare sursă cântărește după cât de precisă e, iar suma zonelor trebuie să dea totalul de la porți.</p></div>
+  <div class="card"><h3>Le combină într-o singură estimare, cu marja ei</h3><p style="font-size:26px;color:#fff;font-weight:800;margin-top:6px">~14.600 de oameni <span style="color:#9a9aad;font-weight:600">(14.100–15.000)</span></p><p style="margin-top:8px">Fiecare sursă cântărește după cât de precisă e, iar suma zonelor trebuie să dea totalul de la porți.</p></div>
   <div class="card"><p class="big b">~4%</p><p>atât greșește estimarea, în medie, față de adevărul din simulare. FLOW ia toate deciziile pe estimare, nu pe adevăr.</p></div>
 </div>
 {foot(5, 'De unde știe')}</section>''')
 
 slides.append(f'''<section class="s">
 <p class="kicker">Pasul 2 · Prevede</p>
-<h1>Vede aglomerația cu <em>~18 minute</em> înainte.</h1>
+<h1>Vede aglomerația cu <em>~17 minute</em> înainte.</h1>
 <p class="lead">Se uită la cât de repede se umple o zonă și la program: știe când începe fiecare concert.</p>
 <div class="tl">
-  <span class="span" style="left:22%;width:44%"></span>
-  <span class="p" style="left:22%;background:#ffa0d1"></span><span class="lab" style="left:22%"><b>−18 min</b>operatorul primește alerta</span>
-  <span class="p" style="left:34%;background:#c1a5fc"></span><span class="lab" style="left:41%;bottom:70px;color:#c1a5fc">−13 min · aprobă, pleacă sugestiile</span>
+  <span class="span" style="left:24%;width:42%"></span>
+  <span class="p" style="left:24%;background:#ffa0d1"></span><span class="lab" style="left:24%"><b>−17 min</b>operatorul primește alerta</span>
+  <span class="p" style="left:36%;background:#c1a5fc"></span><span class="lab" style="left:43%;bottom:70px;color:#c1a5fc">−12 min · aprobă, pleacă sugestiile</span>
   <span class="p" style="left:66%;background:#ff6a6a"></span><span class="lab" style="left:66%"><b>acum</b>zona ar fi trecut de 85%</span>
-  <span class="tick" style="left:22%">în medie, în simulare</span>
+  <span class="tick" style="left:24%">în medie, în simulare</span>
 </div>
 <div class="grid g3" style="margin-top:64px">
   <div class="card"><h3>Următoarea oră</h3><p>O listă de „atenție” pentru operator, făcută din program.</p></div>
-  <div class="card"><p style="color:#fff;font-size:18px"><b>~22:00 Central Stage</b></p><p>Irina Rimes începe la 22:00</p><p style="color:#fff;font-size:18px;margin-top:8px"><b>~22:10 Berăria</b></p><p>Iuly Neamțu cântă de la 22:00</p></div>
-  <div class="card"><p>În exemplul acesta, amândouă zonele au trecut de 85% exact la orele anunțate. Nu e mereu așa: se aglomerează de fapt între 2 din 5 și 3 din 4 zone anunțate, după seară.</p></div>
+  <div class="card"><p style="color:#fff;font-size:18px"><b>~22:15 Central Stage</b></p><p>Irina Rimes începe la 22:00</p><p style="color:#fff;font-size:18px;margin-top:8px"><b>~22:25 Arena</b></p><p>ora de vârf Galaxia, de la 22:30</p></div>
+  <div class="card"><p>În exemplul acesta, Central Stage trece de 85% cam la ora anunțată, iar Arena rămâne sub. Nu e mereu așa: se aglomerează de fapt între jumătate și 3 din 5 dintre zonele anunțate, după seară.</p></div>
 </div>
 {foot(6, 'Prevede')}</section>''')
 
@@ -214,13 +214,13 @@ slides.append(f'''<section class="s">
 <h1>Nu anunță pe toată lumea. Doar <em>câți trebuie</em>.</h1>
 <p class="lead">Dacă le spui tuturor „mergeți dincolo”, muți înghesuiala în altă parte.</p>
 <div class="flowline">
-  <div class="card"><p class="big">~1.300</p><p>de oameni ar trebui să plece ca zona să rămână sub 85%.</p></div>
+  <div class="card"><p class="big">~1.100</p><p>de oameni ar trebui să plece ca zona să rămână sub 85%.</p></div>
   <div class="arr">→</div>
-  <div class="card"><p class="big b">~5.300</p><p>primesc sugestia, pentru că doar <b style="color:#fff">1 din 4</b> o urmează.</p></div>
+  <div class="card"><p class="big b">~4.500</p><p>primesc sugestia, pentru că doar <b style="color:#fff">1 din 4</b> o urmează.</p></div>
   <div class="arr">→</div>
   <div class="card"><p class="big g">3 zone</p><p>libere din apropiere îi primesc, după cât loc are fiecare.</p></div>
 </div>
-<p class="note">Exemplu din simulare. „1 din 4 urmează sugestia” este o ipoteză din studii despre astfel de mesaje, nu o măsurătoare făcută la NIBIRU.</p>
+<p class="note">Exemplu din simulare (Arena, seara de festival, 21:25). Când prea puțini au aplicația în zonă, sugestia ajunge la toți cei care o au: în seara de festival, la cam 6 din 10 alerte. „1 din 4 urmează sugestia” este o ipoteză, la marginea de sus a ce am găsit în studii, nu o măsurătoare făcută la NIBIRU.</p>
 {foot(7, 'Mută puțin')}</section>''')
 
 slides.append(f'''<section class="s">
@@ -231,8 +231,8 @@ slides.append(f'''<section class="s">
     <div class="mapbox">{MAPSMALL}</div>
     <div class="pc"><h4>Ne întâlnim?</h4><p>Hype Play · tu 4 min, prietenul 3 min · liber până la 22:00</p></div>
     <div class="pc"><h4>Cel mai rapid loc pentru mâncare</h4>
-      <div class="row"><span>American Ice Cream</span><b>~4 min</b></div>
-      <div class="row"><span>Famous Waffles</span><b>~4 min</b></div>
+      <div class="row"><span>Trenta Pizza</span><b>~8 min</b></div>
+      <div class="row"><span>American Ice Cream</span><b>~10 min</b></div>
     </div>
     <div class="tabs"><b>Hartă</b><span>Oferte</span><span>Program</span></div>
   </div>
@@ -254,15 +254,15 @@ slides.append(f'''<section class="s">
 <p class="kicker">Ce vede organizatorul</p>
 <div class="two mid" style="grid-template-columns:1.2fr .8fr">
   <div class="ops">
-    <div class="oc hot" style="grid-column:1/3"><h4>Alertă · Food Corner și Fashion Street <span>așteaptă decizia</span></h4>
-      <p>Prognoza: peste 85% în ~10 minute. <b style="color:#fff">~1.300 de redirecționat → sugestie la ~5.300</b>, împărțită: Lidl 41%, Hype Play 43%, Parc 16%.</p><span class="btnp">Aprobă mesajul</span></div>
+    <div class="oc hot" style="grid-column:1/3"><h4>Alertă · NIBIRU Arena <span>așteaptă decizia</span></h4>
+      <p>Zona a trecut de 85%. <b style="color:#fff">~1.100 de redirecționat → sugestie la ~4.500</b>, împărțită: Muzeul Planetelor 59%, Hype Play 30%, Lidl 12%.</p><span class="btnp">Aprobă mesajul</span></div>
     <div class="oc"><h4>Următoarea oră <span>din program</span></h4>
-      <div class="r"><b>~22:00</b><span>Central Stage · începe Irina Rimes</span></div>
-      <div class="r"><b>~22:10</b><span>Berăria · cântă Iuly Neamțu</span></div></div>
+      <div class="r"><b>~22:15</b><span>Central Stage · începe Irina Rimes</span></div>
+      <div class="r"><b>~22:25</b><span>Arena · ora de vârf Galaxia</span></div></div>
     <div class="oc"><h4>Ieșirea <span>porți</span></h4>
-      <div class="r"><b>00:30</b><span>se termină concertul: ~8.400 de oameni pleacă în 30 de minute, cei mai mulți pe Poarta 2</span></div></div>
+      <div class="r"><b>00:30</b><span>se termină concertul: ~8.200 de oameni pleacă în 30 de minute, cei mai mulți pe Poarta 2</span></div></div>
     <div class="oc" style="grid-column:1/3"><h4>Zone <span>estimare din senzori</span></h4>
-      <p>Arena · 79% · ~20.500 de oameni (20.100–21.000) · 1,2 oameni/m² &nbsp;|&nbsp; Promenada · 69% · 0,5 oameni/m²</p></div>
+      <p>Arena · 80% · ~19.500 de oameni (19.000–20.000) · 1,6 oameni/m² &nbsp;|&nbsp; Promenada · 89% · 0,9 oameni/m²</p></div>
   </div>
   <div>
     <h1 style="font-size:44px">Vede din timp și are planul gata.</h1>
@@ -294,13 +294,14 @@ slides.append(f'''<section class="s">
 <p class="kicker">Cum am testat-o</p>
 <h1>Am construit o stațiune de probă, pe calculator.</h1>
 <div class="grid g4" style="margin-top:26px">
-  <div class="card"><p class="big">100.000</p><p>de oameni simulați pe seară, fiecare cu gusturi, buget și oră de plecare.</p></div>
+  <div class="card"><p class="big">100.000</p><p>de oameni simulați pe seară, fiecare cu gusturi, un fel al lui de a alege, buget și oră de plecare.</p></div>
   <div class="card"><p class="big b">146</p><p>de locuri de pe harta stațiunii: scene, standuri, baruri, magazine.</p></div>
   <div class="card"><p class="big g">4 × 5</p><p>patru feluri de seri, fiecare repetată de cinci ori cu alt noroc.</p></div>
   <div class="card"><p class="big y">2×</p><p>aceeași seară, cu același public: o dată fără FLOW, o dată cu FLOW.</p></div>
 </div>
 <ul class="clean" style="max-width:1050px">
   <li><b>Harta e pe date reale:</b> conturul, aleile și porțile vin din OpenStreetMap; drumurile merg pe aleile adevărate.</li>
+  <li><b>Construită după festivaluri reale:</b> câți încap în fiecare zonă, după suprafața ei; coadă la intrare, la standuri și la toalete; mers mai lent prin mulțime.</li>
   <li><b>FLOW nu „trișează”:</b> vede doar ce ar vedea senzorii, cu erorile lor, nu adevărul din simulare.</li>
   <li><b>Ziua fără FLOW e înghețată:</b> nu am umblat la ea ca să iasă FLOW mai bine.</li>
 </ul>
@@ -308,12 +309,12 @@ slides.append(f'''<section class="s">
 
 slides.append(f'''<section class="s">
 <p class="kicker">Ce a ieșit, în simulare</p>
-<h1>Mai puțină înghesuială, cu un preț mic.</h1>
+<h1>Mai puțină înghesuială, cu vânzările pe loc.</h1>
 <div class="grid g4" style="margin-top:26px">
-  <div class="card"><p class="big g sm">−42…−59%</p><h3>timp în înghesuială</h3><p>Atât scade timpul petrecut de oameni în zone foarte aglomerate.</p></div>
-  <div class="card"><p class="big b sm">~18 min</p><h3>avertizare</h3><p>Cu atât mai devreme află operatorul. Cu o regulă simplă: 11–13 minute.</p></div>
-  <div class="card"><p class="big sm">până la −44%</p><h3>coadă la ieșire</h3><p>În seara cu plecare după concert, FLOW împarte oamenii pe cele două porți.</p></div>
-  <div class="card"><p class="big y sm">−1…−2%</p><h3>vânzări</h3><p>Prețul plătit: oamenii merg mai mult spre zone libere și cumpără puțin mai rar.</p></div>
+  <div class="card"><p class="big g sm">−17…−26%</p><h3>timp în înghesuială</h3><p>Atât scade timpul petrecut în zone foarte aglomerate, dacă 40% au aplicația. Cu 10–20%: −4…−13%.</p></div>
+  <div class="card"><p class="big b sm">~17 min</p><h3>avertizare</h3><p>Cu atât mai devreme află operatorul. Cu o regulă simplă: 12–15 minute.</p></div>
+  <div class="card"><p class="big sm">până la −40%</p><h3>coadă la ieșire</h3><p>În seara cu plecare după concert, FLOW împarte oamenii pe cele două porți.</p></div>
+  <div class="card"><p class="big y sm">~0%</p><h3>vânzări</h3><p>Rămân pe loc. Prețul: mai mulți renunță la coadă, pentru că standurile libere se umplu.</p></div>
 </div>
 <p class="note">Media pe 5 rulări, pentru 4 feluri de seri. Sunt rezultatele unui model, nu măsurători la NIBIRU: depind de ipoteze precum „40% din public are aplicația” și „1 din 4 urmează sugestia”.</p>
 {foot(12, 'Rezultate')}</section>''')
@@ -323,8 +324,8 @@ slides.append(f'''<section class="s">
 <h1>Ce nu face FLOW și unde nu suntem siguri.</h1>
 <div class="grid g2" style="margin-top:24px">
   <div class="card"><h3>Nu împiedică aglomerarea, o scurtează</h3><p>Zonele se umplu cam la fel de des. Diferența: stau pline mai puțin timp și prind mai puțini oameni.</p></div>
-  <div class="card"><h3>Costă puțin la vânzări</h3><p>Scopul e siguranța. Jackpot (premii de la sponsor în loc de reduceri) pierde mai puțin, dar numai cu premii destule.</p></div>
-  <div class="card"><h3>Depinde de ipoteze</h3><p>Câți au aplicația, câți ascultă sugestia, cât de late sunt porțile. Le-am scris pe toate și se pot schimba din setări.</p></div>
+  <div class="card"><h3>Mută coada în altă parte</h3><p>Vânzările rămân pe loc, dar mai mulți oameni renunță la coadă: îi trimitem spre standuri libere, iar acelea se umplu. Jackpot (premii de la sponsor în loc de reduceri) iese puțin mai bine, dar numai cu premii destule.</p></div>
+  <div class="card"><h3>Depinde de ipoteze</h3><p>Cel mai mult contează câți au aplicația: cu 10–20% în loc de 40%, înghesuiala scade doar cu −4…−13%. Le-am scris pe toate și se pot schimba din setări.</p></div>
   <div class="card"><h3>Am respins ce nu a ajutat</h3><p>Am încercat cinci îmbunătățiri, cu criterii fixate dinainte. Două le-au trecut și au rămas; pe celelalte trei le-am scos.</p></div>
 </div>
 {foot(13, 'Ce am învățat')}</section>''')
@@ -336,6 +337,7 @@ slides.append(f'''<section class="s">
   <div>
     <p class="lead" style="font-size:20px;color:#bce7ff;font-weight:700">Ce ne trebuie de la organizatori</p>
     <ul class="clean" style="margin-top:14px">
+      <li>Câți intră pe oră, la fiecare poartă.</li>
       <li>Capacitatea reală a zonelor și a porților.</li>
       <li>Biletele vândute pe fiecare concert.</li>
       <li>Plățile cu brățara, adunate pe stand, fără nume.</li>
