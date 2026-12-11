@@ -1,0 +1,9 @@
+{
+  "buildCommand": "vite build && tsx scripts/sim-static.mts",
+  "outputDirectory": "dist",
+  "rewrites": [
+    { "source": "/api/sim", "destination": "/sim/status.json" },
+    { "source": "/api/sim/run", "destination": "/sim/run.json" },
+    { "source": "/(ops|user)", "destination": "/index.html" }
+  ]
+}

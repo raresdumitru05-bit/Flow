@@ -100,6 +100,12 @@ Secțiunea aceasta este pentru o conversație nouă: ce merge, ce a rămas desch
 - **`reports/` și `research_notes/` nu sunt în git**, dar `design/rezultate-flow-v2.md` și `design/sensibilitate-flow.md` trimit la `reports/Realismul simulării FLOW.md`: pe GitHub trimiterea nu duce nicăieri.
 - Verificat pe 11.12: 54 de teste trec, `tsc` curat, build OK.
 
+**Vercel (11.12 seara, la cererea echipei).** Proiectul `flow` de pe Vercel (https://flow-two-gilt.vercel.app) e legat de GitHub, `main`, și servește doar fișiere statice, fără serverul Node. De aceea HUD-ul rămânea la „Se calculează…”: `/api/sim` dădea 404.
+- Acum `vercel.json` rulează la build și `scripts/sim-static.mts` (~1,5 min local, ~3,5 min tot build-ul pe Vercel). Scriptul calculează rularea cu setările implicite în `dist/sim/`, iar rewrites o servesc pe `/api/sim` și `/api/sim/run`. `/ops` și `/user` merg și ca adrese directe.
+- Pe Vercel: „Rulează din nou” din Configurare arată doar un mesaj (`static` în `SimStatus`, `src/Hud.tsx`), iar linkul „Demo live ↗” lipsește.
+- Demo-ul live (`/live`, `/p`, QR) nu merge pe Vercel: ține starea în memorie. Pentru el rămâne `npm run tunel`.
+- `npm run build` local nu s-a schimbat. `.vercelignore` ține afară `.env`, `tools/`, `reports/` și `research_notes/` la `vercel deploy` din CLI.
+
 **FLOW Premium (brief din 10.12, `design/prompt-flow-premium.md`): Etapele 1–4 sunt făcute pe 10.12; a rămas o decizie a echipei.**
 - Schița aprobată: `design/schite/flow-premium-directie.html`. Echipa a răspuns „Da, cu recomandările” la cele șase decizii din ea (10.12).
 - **Ce e construit.** Doar aspect și structură: `shared/rules.ts`, `shared/world.ts`, `server/daysim.ts` și `server/sim.ts` sunt neatinse.

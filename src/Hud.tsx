@@ -21,8 +21,10 @@ export interface SimStatus {
   busy: boolean
   runId: number
   defaults: SimConfig
-  /** Portul pe care rulează demo-ul live, pe aceeași mașină. */
+  /** Portul pe care rulează demo-ul live, pe aceeași mașină; 0 pe Vercel, unde nu există. */
   livePort: number
+  /** Pe Vercel: rularea implicită, calculată la build (scripts/sim-static.mts); nu se poate rula din nou. */
+  static?: boolean
 }
 
 /** Bara de sus: cele trei secțiuni și ceasul comun. Ziua și ora alese aici sunt aceleași în Simulare, Operator și Utilizator.
@@ -72,6 +74,7 @@ export function Hud() {
     setTab(t.id)
   }
   const startRun = async (config: SimConfig) => {
+    if (status?.static) return setNotice('Aici se vede doar rularea cu setările implicite, calculată la publicare. Pentru alte setări, rulează FLOW pe laptop (npm run dev).')
     try {
       await call('/api/ops/sim/run', { body: { config }, key })
       setNotice(null)
@@ -92,7 +95,7 @@ export function Hud() {
           ))}
         </div>
         <SimBadge text="TOTUL ESTE SIMULAT" />
-        {status && (
+        {!!status?.livePort && (
           <a className="btn btn-ghost btn-small" href={`http://${location.hostname}:${status.livePort}/${location.search}`} target="_blank" rel="noreferrer">
             Demo live ↗
           </a>
